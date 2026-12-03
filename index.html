@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Global Geologica - USA Geospatial Exploration Data Hub (GeoX) v2.0</title>
+<title>Global Geologica - USA Geospatial Exploration Data Hub (GeoX) v2.1</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛰️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,10 +87,10 @@ button,input,select{font:inherit;color:inherit}
 
 /* KPIs */
 .kpis{display:grid;grid-template-columns:1.3fr 1.3fr .7fr;border-bottom:1px solid var(--line)}
-.kpi{padding:12px 16px;border-right:1px solid var(--line)}
+.kpi{padding:7px 14px 8px;border-right:1px solid var(--line)}
 .kpi:last-child{border-right:0}
-.kpi b{display:block;font-family:var(--font-num);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
-.kpi span{font-size:12px;color:var(--muted)}
+.kpi b{display:block;font-family:var(--font-num);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi span{font-size:11px;color:var(--muted);line-height:1.25;display:block}
 
 /* Sections */
 details.sec{border-bottom:1px solid var(--line)}
@@ -238,8 +238,12 @@ table.mini td.n,table.mini th.n{text-align:right;font-family:var(--font-num);fon
 .sw.poly{background:transparent!important;border-width:2px}
 .swipe-exit{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border:1px solid var(--copper-2);border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .swipe-exit:hover{background:var(--navy-2)}
-.leaflet-tooltip.proj-label{background:rgba(3,30,51,.88);color:#fff;border:1px solid #D62FA0;font-weight:600;font-size:11.5px;padding:2px 7px;box-shadow:none;border-radius:4px}
-.leaflet-tooltip.proj-label::before{border-top-color:#D62FA0}
+.leaflet-tooltip.proj-label,.gg3d-label{background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0;white-space:nowrap;pointer-events:none;
+  font-family:var(--font);font-weight:500;font-size:11.5px;line-height:1.15;letter-spacing:.02em;color:#86195F;
+  text-shadow:0 0 1px #fff,0 0 2px #fff,0 0 3px rgba(255,255,255,.95),0 0 5px rgba(255,255,255,.7)}
+.leaflet-tooltip.proj-label::before{display:none}
+body.bm-dark .leaflet-tooltip.proj-label,body.bm-dark .gg3d-label{color:#FFE6F5;text-shadow:0 0 1px #000,0 0 2px rgba(0,0,0,.95),0 0 4px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.45)}
+.proj-label.lbl-off,.gg3d-label.lbl-off{visibility:hidden}
 .pp-sec{margin-top:8px;font-size:12px;font-weight:600;color:#13263A;border-top:1px solid #EDF1F4;padding-top:6px}
 .pp-demo{background:#FBE7F3;color:#8C1D63;font-size:11.5px;padding:5px 8px;border-radius:4px;margin-top:8px}
 .pp-zoom{margin-top:8px;border:1px solid #C9913F;background:#C9913F;color:#fff;border-radius:5px;padding:4px 10px;cursor:pointer;font-size:12px}
@@ -334,7 +338,7 @@ body.pseudo-fs .topbar{display:none}
 .gg3d-popup .maplibregl-popup-close-button{color:#fff;font-size:19px;line-height:1;width:26px;height:26px;right:2px;top:2px;border-radius:4px}
 .gg3d-popup .maplibregl-popup-close-button:hover{background:rgba(255,255,255,.14)}
 .gg3d-popup .pp-h{padding-right:32px}
-.gg3d-label{background:rgba(3,30,51,.88);color:#fff;border:1px solid #D62FA0;font-family:var(--font);font-weight:600;font-size:11.5px;padding:2px 7px;border-radius:4px;white-space:nowrap;pointer-events:none}
+
 #map3d .maplibregl-ctrl-group{border-radius:8px;box-shadow:0 1px 5px rgba(0,0,0,.3)}
 #map3d .maplibregl-ctrl-scale{background:rgba(255,255,255,.85);border-color:#13263A;color:#13263A;font-family:var(--font-num)}
 #map3d .maplibregl-ctrl-attrib.maplibregl-compact-show{max-width:max(220px, calc(50% - 230px))}
@@ -509,6 +513,76 @@ body.popup-up #map3d .maplibregl-ctrl-top-right{visibility:hidden}
 .v3-tilt-tip::before{content:"\2195";font-size:13px;color:var(--copper-2)}
 .v3-tilt-tip.on{display:flex}
 #map3d.v3-hold .maplibregl-canvas-container,#map3d.v3-hold canvas{cursor:ns-resize!important}
+
+/* Find a claimant (top of dashboard) */
+.find-claimant{padding:14px 16px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(201,145,63,.10),rgba(201,145,63,0) 85%);border-left:4px solid var(--copper)}
+.find-claimant h3{margin:0 0 9px;font-size:18px;font-weight:700;letter-spacing:.01em;color:var(--ink)}
+.fc-row{display:flex;gap:6px;align-items:stretch}
+.fc-row input{flex:1;min-width:0;border:1.5px solid var(--copper);background:var(--surface);border-radius:8px;padding:9px 11px;font-size:15px;color:var(--ink)}
+.fc-row input:focus{outline:2px solid var(--copper-2);outline-offset:1px}
+.fc-row .btn{font-size:14px;padding:8px 14px;border-radius:8px}
+.fc-mode{margin-top:10px}
+.fc-mode[hidden]{display:none}
+.fc-seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.fc-seg button{flex:1 1 50%;border:0;background:transparent;color:var(--ink);padding:8px 8px;font-size:13px;font-weight:600;cursor:pointer;line-height:1.2}
+.fc-seg button + button{border-left:1px solid var(--line)}
+.fc-seg button:hover{background:var(--surface-2)}
+.fc-seg button[aria-checked="true"]{background:var(--navy);color:#fff;box-shadow:inset 0 -3px 0 var(--copper-2)}
+.fc-count{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--ink)}
+.fc-count i{display:inline-block;width:12px;height:12px;border:2.5px solid #00D8F0;border-radius:2px;vertical-align:-1px;margin-right:6px;background:rgba(0,216,240,.25)}
+.find-claimant .hint{margin:7px 0 0}
+.bar.click.sel .lbl{font-weight:700;color:var(--copper)}
+@media (pointer:coarse){.fc-row input{font-size:16px;min-height:46px}.fc-seg button{min-height:46px}}
+@media (max-width:479px){.fc-row{flex-wrap:wrap}.fc-row input{flex:1 1 100%}.fc-row .btn{flex:1 1 0}}
+
+/* v2.1 pinned counters and finder */
+.dash-pin{position:sticky;top:0;z-index:6;background:var(--surface);box-shadow:0 1px 0 var(--line)}
+.dash-pin.stuck{box-shadow:0 4px 10px -4px rgba(3,30,51,.28)}
+@media (max-height:500px) and (orientation:landscape){.dash-pin{position:static}}
+.fc-row{position:relative}
+.fc-combo{position:static;flex:1;min-width:0;display:flex} /* list spans the whole finder row */
+.fc-combo input{flex:1;min-width:0;border:1.5px solid var(--copper);background:var(--surface);border-radius:8px;padding:9px 11px;font-size:15px;color:var(--ink)}
+.fc-combo input:focus{outline:2px solid var(--copper-2);outline-offset:1px}
+.fc-sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:4px 0;list-style:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 22px rgba(3,30,51,.25);max-height:min(320px,46vh);overflow:auto}
+.fc-sug[hidden]{display:none}
+.fc-sug li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 12px;cursor:pointer;font-size:14px;line-height:1.3}
+.fc-sug li.on,.fc-sug li:hover{background:var(--chip)}
+.fc-sug li mark{background:none;color:var(--copper);font-weight:700}
+.fc-sug li small{color:var(--muted);font-family:var(--font-num);font-size:11.5px;white-space:nowrap}
+.fc-sug li.fc-sug-h{cursor:default;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:6px 12px 2px}
+.fc-sug li.fc-sug-h:hover{background:none}
+.fc-sug li.fc-sug-all{border-bottom:1px solid var(--line);font-weight:600}
+.fc-sug li.fc-sug-none{cursor:default;color:var(--muted);font-size:13px}
+.fc-switch{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px;font-weight:600;cursor:pointer;line-height:1.3}
+.fc-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.fc-knob{flex:0 0 auto;width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:background .15s}
+.fc-knob::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .15s}
+.fc-switch input:checked + .fc-knob{background:#00A9BD}
+.fc-switch input:checked + .fc-knob::after{transform:translateX(16px)}
+.fc-switch input:focus-visible + .fc-knob{outline:2px solid var(--copper-2);outline-offset:2px}
+.fc-count{margin:0;font-size:13.5px}
+.fc-actions{display:flex;gap:6px;margin-top:8px}
+.fc-actions .btn{flex:1 1 0;font-weight:600}
+@media (prefers-reduced-motion: reduce){.fc-knob,.fc-knob::after{transition:none}}
+@media (pointer:coarse){.fc-combo input{font-size:16px;min-height:46px}.fc-sug li{min-height:44px;align-items:center}.fc-switch{min-height:44px}}
+@media (max-width:479px){.fc-combo{flex:1 1 100%}}
+
+/* Legend and 3D Terrain and camera panel: 50% see-through, with colours that follow the BASEMAP (not the light/dark theme),
+   so text always contrasts with the map behind it. Light basemaps (Topo, USGS Topo, Google Street): light glass, dark text.
+   Satellite: dark glass, light text. Inner text, hints, buttons and borders pick these up through the variables. */
+.map-legend,.v3-panel{
+  --surface:#FFFFFF; --surface-2:rgba(255,255,255,.72); --chip:rgba(19,38,58,.08);
+  --ink:#0E1F31; --muted:#33475B; --line:rgba(19,38,58,.22);
+  background:rgba(255,255,255,.5); background:color-mix(in srgb, var(--surface) 50%, transparent);
+  color:var(--ink); border-color:var(--line);
+  text-shadow:0 0 2px rgba(255,255,255,.7)}
+body.bm-dark .map-legend,body.bm-dark .v3-panel{
+  --surface:#0B2136; --surface-2:rgba(11,33,54,.72); --chip:rgba(255,255,255,.1);
+  --ink:#F4F8FB; --muted:#D0DCE7; --line:rgba(255,255,255,.28);
+  text-shadow:0 0 2px rgba(0,0,0,.75)}
+.map-legend button,.v3-panel button,.v3-panel output{text-shadow:none}
+.v3-panel output{color:#9A5F12}
+body.bm-dark .v3-panel output{color:#F4C26B}
 </style>
 </head>
 <body>
@@ -520,7 +594,7 @@ body.popup-up #map3d .maplibregl-ctrl-top-right{visibility:hidden}
   <div class="loading-pill" id="loadingPill"><i></i><span>Loading data</span></div>
   <div class="hdr-meta" aria-live="off">
     <div id="hdrDate">--</div>
-    <div class="hdr-ver">Version 2.0</div>
+    <div class="hdr-ver">Version 2.1</div>
   </div>
 </header>
 
@@ -560,7 +634,7 @@ body.popup-up #map3d .maplibregl-ctrl-top-right{visibility:hidden}
         </div>
         <div class="tp-tools">
           <input type="search" id="tpFilter" placeholder="Filter rows" aria-label="Filter rows">
-          <select id="tpExtent" aria-label="Records to show"><option value="view">Current map view</option><option value="all">Whole state</option></select>
+          <select id="tpExtent" aria-label="Records to show"><option value="view">Current map view</option><option value="all" id="tpAllOpt">Whole state</option></select>
           <button class="icon-btn" type="button" id="tpRefresh">Refresh</button>
           <button class="btn" type="button" id="tpZoom">Zoom to selected</button>
           <button class="btn ghost" type="button" id="tpClear">Clear selection</button>
@@ -570,10 +644,31 @@ body.popup-up #map3d .maplibregl-ctrl-top-right{visibility:hidden}
       <div class="tp-foot"><span id="tpStatus"></span><button class="icon-btn" type="button" id="tpMore" hidden>Load more</button></div>
     </section>
     <div class="panel-body">
+      <div class="dash-pin" id="dashPin">
       <div class="kpis">
         <div class="kpi"><b id="kClaims">--</b><span>Active claims in view</span></div>
         <div class="kpi"><b id="kNotices">--</b><span>Notices and plans in view</span></div>
         <div class="kpi"><b id="kZoom">--</b><span>Zoom</span></div>
+      </div>
+
+      <section class="find-claimant" aria-labelledby="fcTitle">
+        <h3 id="fcTitle">Find a claimant</h3>
+        <div class="fc-row">
+          <div class="fc-combo">
+            <input type="search" id="claimantQ" placeholder="Company or person name" autocomplete="off" spellcheck="false"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="claimantSug" aria-describedby="claimantHint">
+            <ul class="fc-sug" id="claimantSug" role="listbox" aria-label="Matching claimants" hidden></ul>
+          </div>
+          <button class="btn" id="claimantGo">Find</button>
+          <button class="btn ghost" id="claimantClear">Clear</button>
+        </div>
+        <div class="fc-mode" id="claimantModeBox" hidden>
+          <p class="fc-count" id="claimantCount" aria-live="polite"></p>
+          <div class="fc-actions"><button type="button" class="btn ghost" id="claimantTable">&#9638; Table view</button><button type="button" class="btn ghost" id="claimantZoom">Zoom to these</button></div>
+          <label class="fc-switch"><input type="checkbox" id="claimantHl" role="switch"><span class="fc-knob" aria-hidden="true"></span><span>Highlight these on the map together with all other claims</span></label>
+        </div>
+        <p class="hint" id="claimantHint">Start typing a name. Matching claimants appear as you type.</p>
+      </section>
       </div>
 
       <details class="sec" open>
@@ -600,14 +695,6 @@ body.popup-up #map3d .maplibregl-ctrl-top-right{visibility:hidden}
             <button class="btn ghost" data-last="5">Last 5 yrs</button>
             <button class="btn ghost" data-last="10">Last 10 yrs</button>
           </div>
-
-          <div class="sub-h">Find a claimant</div>
-          <div class="inline">
-            <input type="search" id="claimantQ" placeholder="Company or person name">
-            <button class="btn" id="claimantGo">Find</button>
-            <button class="btn ghost" id="claimantClear">Clear</button>
-          </div>
-          <p class="hint" id="claimantHint"></p>
 
           <div class="sub-h">Claims in view by state</div>
           <div class="bars" id="byState"><p class="hint">Turn on the claims layer to see counts.</p></div>
@@ -664,7 +751,7 @@ const CLAIM_SERVICES = [
   {code:'ID', name:'Idaho',      url:'https://services5.arcgis.com/aEZWbbQHTw7fmHLY/arcgis/rest/services/IdahoMiningClaims/FeatureServer'},
   {code:'MT', name:'Montana',    url:'https://services5.arcgis.com/aEZWbbQHTw7fmHLY/arcgis/rest/services/MontanaMiningClaims/FeatureServer'},
   {code:'NV', name:'Nevada',     url:'https://services.arcgis.com/CXYUMoYknZtf5Qr3/arcgis/rest/services/ArcOnlineNvStateClaims/FeatureServer'},
-  {code:'NM', name:'New Mexico', url:'https://services5.arcgis.com/aEZWbbQHTw7fmHLY/arcgis/rest/services/NewMexicoMiningClaims/FeatureServer'},
+  {code:'NM', name:'New Mexico', url:'https://gis.blm.gov/nmarcgis/rest/services/Minerals/BLM_NM_Mining_Claims___Poly/FeatureServer/0'}, /* BLM New Mexico State Office layer (also holds its OK, KS and TX claims) */
   {code:'OR', name:'Oregon-Washington', url:'https://services5.arcgis.com/aEZWbbQHTw7fmHLY/arcgis/rest/services/OregonMiningClaims/FeatureServer'},
   {code:'UT', name:'Utah',       url:'https://services5.arcgis.com/aEZWbbQHTw7fmHLY/arcgis/rest/services/UtahMiningClaims/FeatureServer'},
   {code:'WY', name:'Wyoming',    url:'https://services5.arcgis.com/aEZWbbQHTw7fmHLY/arcgis/rest/services/WyomingMiningClaims/FeatureServer'}
@@ -762,7 +849,7 @@ function syncBasemaps(){
   });
 }
 function setBasemap(k){
-  basemapKey = k; syncBasemaps();
+  basemapKey = k; syncBasemaps(); document.body.classList.toggle('bm-dark', k === 'satellite');
   document.querySelectorAll('.bm-switch button').forEach(b => b.classList.toggle('active', b.dataset.bm === k));
 }
 
@@ -861,7 +948,82 @@ function yearColor(y){
   return lerpColor((y - (CY - RAMP_SPAN)) / RAMP_SPAN);
 }
 
-const claimState = { styleMode:'year', yearOn:false, y1:CY - 10, y2:CY, claimant:'' };
+const claimState = { styleMode:'year', yearOn:false, y1:CY - 10, y2:CY, claimant:'', names:null, claimantMode:'only' };
+const HL_C = '#00D8F0'; /* claimant highlight colour */
+/* A selected claimant is either a typed fragment (contains) or a combined suggestion: a set of exact spellings. */
+function claimantMatch(v){
+  if (!claimState.claimant || v == null) return false;
+  const u = String(v).trim().toUpperCase();
+  return claimState.names ? claimState.names.some(n => n.trim() === u) : u.indexOf(claimState.claimant.toUpperCase()) >= 0;
+}
+/* spellings of one name collapse to the same key: case, punctuation and company suffixes are ignored */
+function normName(n){
+  let k = String(n).toUpperCase().replace(/&/g, ' AND ').replace(/[.,'"`()\/\\\-]/g, ' ').replace(/\s+/g, ' ').trim(), prev;
+  do { prev = k; k = k.replace(/\s(L ?L ?C|L ?C|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|L ?P|L ?L ?P|PLC|ULC)$/, '').trim(); } while (k !== prev);
+  k = k.replace(/^THE\s/, '');
+  return k || String(n).toUpperCase().trim();
+}
+function claimantHlOn(){ return !!claimState.claimant && claimState.claimantMode === 'highlight'; }
+let keepPanelTs = 0; /* map moves started by Find do not close the drawer */
+/* ---- claimant overrides: claims inside an area take this claimant everywhere in the dashboard
+   (map styling, view only / highlight, counts, top claimants, suggestions, popups, tables).
+   rings are [lat, lon]. A claim belongs to the area when its centre falls inside a ring. */
+const CLAIMANT_OVERRIDES = [
+  { claimant:'Hog Ranch Minerals Inc.', states:['NV'], area:'Hog Ranch area, Washoe County, Nevada (about 41.09 to 41.27 N, 119.38 to 119.61 W)',
+    rings:[[[41.263,-119.5787],[41.24932,-119.57905],[41.2488,-119.58351],[41.25009,-119.58488],[41.25009,-119.59003],[41.24854,-119.59141],[41.24854,-119.59793],[41.24519,-119.59827],[41.23977,-119.59793],[41.24002,-119.57939],[41.23563,-119.57905],[41.2346,-119.58385],[41.23563,-119.58488],[41.23563,-119.59003],[41.23409,-119.59141],[41.23409,-119.59793],[41.22014,-119.59827],[41.21963,-119.60308],[41.22092,-119.60445],[41.22066,-119.6096],[41.21678,-119.6096],[41.21575,-119.60754],[41.20697,-119.60789],[41.20594,-119.6096],[41.2018,-119.6096],[41.20103,-119.60754],[41.12944,-119.60857],[41.12918,-119.6072],[41.12323,-119.60617],[41.12297,-119.60033],[41.12401,-119.5993],[41.12271,-119.59862],[41.12297,-119.5581],[41.12504,-119.55742],[41.12504,-119.51553],[41.11495,-119.5145],[41.10279,-119.51485],[41.10305,-119.50558],[41.09555,-119.50455],[41.09581,-119.46472],[41.12659,-119.46472],[41.12659,-119.4733],[41.13202,-119.47399],[41.13228,-119.417],[41.15374,-119.417],[41.15452,-119.40704],[41.17778,-119.40738],[41.17726,-119.42592],[41.18475,-119.42661],[41.18449,-119.44034],[41.18191,-119.44034],[41.18139,-119.44275],[41.18449,-119.44309],[41.18501,-119.44549],[41.18475,-119.46369],[41.19948,-119.46472],[41.19922,-119.48292],[41.20697,-119.4836],[41.20671,-119.49081],[41.20749,-119.49562],[41.21369,-119.49528],[41.21394,-119.50283],[41.2284,-119.50317],[41.2284,-119.51176],[41.23538,-119.51244],[41.23538,-119.52171],[41.24312,-119.52274],[41.24286,-119.53991],[41.25758,-119.53991],[41.25758,-119.54883],[41.26429,-119.54952],[41.26429,-119.56119],[41.26325,-119.56257],[41.26325,-119.56463],[41.26454,-119.56566],[41.26454,-119.57115],[41.263,-119.57218]],[[41.17054,-119.40052],[41.16149,-119.40018],[41.16124,-119.37889],[41.17028,-119.37889]]] }
+];
+CLAIMANT_OVERRIDES.forEach(o => { o.bounds = L.latLngBounds([].concat(...o.rings)); o.key = o.claimant.toUpperCase(); });
+function pipRing(lat, lon, ring){
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++){
+    const [yi, xi] = ring[i], [yj, xj] = ring[j];
+    if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function ovrsFor(sl){ return sl && sl.g && sl.g.key === 'claims' && sl.svc ? CLAIMANT_OVERRIDES.filter(o => o.states.includes(sl.svc.code)) : []; }
+function featCentre(f){
+  const gm = f && f.geometry; if (!gm) return null;
+  if (gm.type === 'Point') return [gm.coordinates[1], gm.coordinates[0]];
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  const walk = c => { if (typeof c[0] === 'number'){ if (c[0] < minX) minX = c[0]; if (c[0] > maxX) maxX = c[0]; if (c[1] < minY) minY = c[1]; if (c[1] > maxY) maxY = c[1]; } else c.forEach(walk); };
+  walk(gm.coordinates); return minX > maxX ? null : [(minY + maxY) / 2, (minX + maxX) / 2];
+}
+/* the override that applies to a feature, cached on the feature */
+function ovrFor(sl, f){
+  if (!f) return null;
+  if (f._ovr !== undefined) return f._ovr;
+  let hit = null; const os = ovrsFor(sl);
+  if (os.length){ const c = featCentre(f); if (c) hit = os.find(o => o.bounds.contains(c) && o.rings.some(r => pipRing(c[0], c[1], r))) || null; }
+  f._ovr = hit; return hit;
+}
+function effClaimant(sl, f){ const o = ovrFor(sl, f); if (o) return o.claimant; const p = (f && f.properties) || {}; return sl.fields && sl.fields.claimant ? p[sl.fields.claimant] : null; }
+function ovrMatchesQ(o){ return !!claimState.claimant && (claimState.names ? claimState.names.some(n => n.trim() === o.key) : o.key.indexOf(claimState.claimant.toUpperCase()) >= 0); }
+/* part of an override area inside the current view, as Esri polygon rings ([lon, lat]) */
+function clipRing(ring, b){
+  let pts = ring.map(p => [p[1], p[0]]);
+  const edges = [[0, b.getWest(), 1], [0, b.getEast(), -1], [1, b.getSouth(), 1], [1, b.getNorth(), -1]];
+  edges.forEach(([ax, v, dir]) => {
+    const out = []; const ins = p => (p[ax] - v) * dir >= 0;
+    for (let i = 0; i < pts.length; i++){
+      const P = pts[i], Q = pts[(i + 1) % pts.length], pi = ins(P), qi = ins(Q);
+      if (pi) out.push(P);
+      if (pi !== qi){ const t = (v - P[ax]) / (Q[ax] - P[ax]); out.push(ax === 0 ? [v, P[1] + t * (Q[1] - P[1])] : [P[0] + t * (Q[0] - P[0]), v]); }
+    }
+    pts = out;
+  });
+  if (pts.length < 3) return null;
+  pts.push(pts[0]); return pts;
+}
+function ovrViewGeom(o){
+  const b = map.getBounds(); if (!b.intersects(o.bounds)) return null;
+  const rs = o.rings.map(r => clipRing(r, b)).filter(Boolean);
+  return rs.length ? { rings: rs.map(r => r.slice().reverse()), spatialReference:{ wkid:4326 } } : null; /* clockwise = outer ring for Esri */
+}
+function geomReq(sl, where, geom, extra){
+  return new Promise(res => L.esri.request(sl.url + '/query', Object.assign({ where, geometry:JSON.stringify(geom), geometryType:'esriGeometryPolygon', inSR:4326, spatialRel:'esriSpatialRelIntersects', returnGeometry:false }, extra), (e, r) => res(e ? null : r)));
+}
+
 
 function styleFor(g, sl, f, isPoint){
   const p = f.properties || {};
@@ -875,20 +1037,29 @@ function styleFor(g, sl, f, isPoint){
     const s = String(p[sl.fields.status] || '').toLowerCase();
     c = /complet|done|final|publish|release|available/.test(s) ? '#3E9B6A' : /progress|ongoing|active|acquir|underway|process|current/.test(s) ? '#E0A33C' : /plan|propos|future|fund/.test(s) ? '#8FA3B5' : '#5B8FB9';
   }
-  if (isPoint) return { radius:4.5, color:'#1b2a38', weight:0.8, fillColor:c, fillOpacity:0.9 };
+  if (g.key === 'claims' && claimState.claimant && !claimantHlOn() && !claimantMatch(effClaimant(sl, f)))
+    return { opacity:0, fillOpacity:0, weight:0, radius: isPoint ? 1 : undefined, _hide:true, _hl:false }; /* view only: catches override areas the server filter cannot */
+  if (g.key === 'claims' && claimantHlOn()){
+    const hit = claimantMatch(effClaimant(sl, f));
+    if (isPoint) return hit ? { radius:7, color:HL_C, weight:2.5, opacity:1, fillColor:c, fillOpacity:1, _hl:true } : { radius:3.5, color:'#1b2a38', weight:0.5, opacity:0.35, fillColor:'#9AA7B3', fillOpacity:0.35, _hl:false };
+    return hit ? { color:HL_C, weight:3, opacity:1, fillColor:c, fillOpacity:0.75, _hl:true } : { color:'#7C8894', weight:0.6, opacity:0.4, fillColor:'#9AA7B3', fillOpacity:0.1, _hl:false };
+  }
+  if (isPoint) return { radius:4.5, color:'#1b2a38', weight:0.8, fillColor:c, fillOpacity:0.9, opacity:1, _hl:false };
   const fillOp = g.key === 'claims' ? 0.45 : g.key === 'emri' ? 0.22 : 0.3;
-  return { color:c, weight: g.key === 'emri' ? 1.6 : 1, fillColor:c, fillOpacity:fillOp };
+  return { color:c, weight: g.key === 'emri' ? 1.6 : 1, opacity:1, fillColor:c, fillOpacity:fillOp, _hl:false };
 }
 
-function buildWhere(g, sl){
+function buildWhere(g, sl, withClaimant, raw){
   if (g.key !== 'claims') return '1=1';
+  if (withClaimant === undefined) withClaimant = claimState.claimantMode === 'only'; /* highlight mode keeps every claim on the map */
   const parts = []; const f = sl.fields || {};
   if (claimState.yearOn){
     const y1 = Math.min(claimState.y1, claimState.y2), y2 = Math.max(claimState.y1, claimState.y2);
     if (f.date) parts.push(f.date + " >= DATE '" + y1 + "-01-01' AND " + f.date + " < DATE '" + (y2 + 1) + "-01-01'");
     else if (f.year) parts.push(f.year + ' >= ' + y1 + ' AND ' + f.year + ' <= ' + y2);
   }
-  if (claimState.claimant && f.claimant){
+  if (withClaimant && claimState.claimant && f.claimant && (raw || !ovrsFor(sl).some(ovrMatchesQ))){ /* override areas renamed to the query are filtered in the browser */
+    if (claimState.names){ parts.push('UPPER(' + f.claimant + ') IN (' + claimState.names.map(n => "'" + n.replace(/'/g, "''") + "'").join(',') + ')'); return parts.join(' AND '); }
     const q = claimState.claimant.toUpperCase().replace(/'/g, "''");
     parts.push('UPPER(' + f.claimant + ") LIKE '%" + q + "%'");
   }
@@ -903,7 +1074,7 @@ function fmtVal(field, v){
   return String(v);
 }
 const SKIP = /^(objectid|fid|shape|shape_|globalid|shape__|st_area|st_length|shape_length|shape_area|shape\.)/i;
-function popupHtml(g, sl, p){
+function popupHtml(g, sl, p, feat){
   const meta = sl.meta || { fields:[] };
   const fmap = {}; (meta.fields || []).forEach(f => fmap[f.name] = f);
   const f = sl.fields || {};
@@ -915,11 +1086,16 @@ function popupHtml(g, sl, p){
   const head = (f.name && p[f.name]) ? p[f.name] : (f.serial && p[f.serial]) ? p[f.serial] : (titles[g.key] || 'Feature');
   let h = '<div class="pp-h"><small>' + esc(titles[g.key] || g.label) + ' | ' + esc(sl.svc.name || '') + '</small><b>' + esc(head) + '</b></div><div class="pp-b">';
   if (g.key === 'claims'){
-    h += row('Claimant', f.claimant, true);
+    const ov = ovrFor(sl, feat);
+    if (ov){
+      h += '<div class="pp-row pp-key"><span>Claimant</span><strong>' + esc(ov.claimant) + '</strong></div>';
+      if (f.claimant && p[f.claimant] && String(p[f.claimant]).toUpperCase() !== ov.key) h += row('BLM record claimant', f.claimant);
+    } else h += row('Claimant', f.claimant, true);
     const y = getYear(sl, p);
     if (y) h += '<div class="pp-row pp-key"><span>Year staked</span><strong>' + y + '</strong></div>';
     h += row('Location date', f.date) + row('Claim name', f.name) + row('Serial no.', f.serial) + row('Status', f.status) + row('Claim type', f.type) + row('Claim count', f.count);
-    if (!f.claimant) h += '<p class="pp-note">This service does not publish a claimant field. See "All attributes" below.</p>';
+    if (ov) h += '<p class="pp-note">Claimant set in the dashboard for the ' + esc(ov.area.split(' (')[0]) + '.</p>';
+    else if (!f.claimant) h += '<p class="pp-note">This service does not publish a claimant field. See "All attributes" below.</p>';
   } else if (g.key === 'notices'){
     h += row('Operator / claimant', f.operator || f.claimant, true) + row('Case type', f.type) + row('Status', f.status) + row('Case no.', f.serial) + row('Date', f.date) + row('Name', f.name);
   } else {
@@ -957,8 +1133,8 @@ function makeSublayer(g, svc, url, info){
   sl.layer = L.esri.featureLayer({
     url, pane:g.pane, minZoom:g.minZoom, where:'1=1', simplifyFactor:0.35, precision:6,
     pointToLayer:(f, ll) => L.circleMarker(ll, Object.assign({ pane:g.pane, bubblingMouseEvents:false }, styleFor(g, sl, f, true))),
-    style: f => Object.assign({ bubblingMouseEvents:false }, styleFor(g, sl, f, false)),
-    onEachFeature:(f, lyr) => lyr.bindPopup(() => popupHtml(g, sl, f.properties || {}), { maxWidth:340, className:'gg-popup' })
+    style: f => Object.assign({ bubblingMouseEvents:false, _hide:false }, styleFor(g, sl, f, false)),
+    onEachFeature:(f, lyr) => { lyr.bindPopup(() => popupHtml(g, sl, f.properties || {}, f), { maxWidth:340, className:'gg-popup' }); lyr.on('add', () => syncHide(lyr)); }
   });
   sl.layer.on('loading', loadingInc);
   sl.layer.on('load', () => { loadingDec(); if (g.key === 'claims') updateHistogram(); });
@@ -971,10 +1147,11 @@ function makeSublayer(g, svc, url, info){
   });
   return sl;
 }
+function syncHide(l){ const el = l.getElement && l.getElement(); if (el) el.style.display = l.options._hide ? 'none' : ''; }
 function eachSub(g, fn){ (g.services || []).forEach(s => (s.sublayers || []).forEach(sl => fn(sl, s))); }
 function restyle(g){
   eachSub(g, sl => sl.layer.eachFeature(l => {
-    if (l.setStyle && l.feature){ l.setStyle(styleFor(g, sl, l.feature, l instanceof L.CircleMarker)); }
+    if (l.setStyle && l.feature){ const st = Object.assign({ _hide:false }, styleFor(g, sl, l.feature, l instanceof L.CircleMarker)); l.setStyle(st); syncHide(l); if (st._hl && l.bringToFront) l.bringToFront(); }
   }));
   v3Refresh();
 }
@@ -1728,21 +1905,62 @@ function buildProjects(){
   drawProjects();
   renderProjSummary();
 }
+/* ---- project labels: no overlaps. Bigger projects place first; each label tries above, right, left, then below its point,
+   and is hidden when every spot would cover another label or another project's centre point. Works for 2D and 3D labels. */
+function declutterLabels(items){
+  items = items.filter(it => it.el && it.el.isConnected);
+  items.forEach(it => { it.el.style.translate = '0px 0px'; it.el.classList.remove('lbl-off'); });
+  const boxes = items.map(it => it.el.getBoundingClientRect());
+  const pts = boxes.map(b => ({ x:(b.left + b.right) / 2, y:b.bottom + 12 }));
+  const hit = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+  const placed = [];
+  items.map((it, i) => i).sort((a, b) => (items[b].pri || 0) - (items[a].pri || 0)).forEach(i => {
+    const b = boxes[i], w = b.width, h = b.height; if (!w) return;
+    const tries = [[0, 0], [w / 2 + 8, h / 2 + 12], [-(w / 2 + 8), h / 2 + 12], [0, h + 24]];
+    const ok = tries.find(([dx, dy]) => {
+      const r = { l:b.left + dx - 2, r:b.right + dx + 2, t:b.top + dy - 1, b:b.bottom + dy + 1 };
+      return !placed.some(p => hit(r, p)) && !pts.some((p, j) => j !== i && hit(r, { l:p.x - 6, r:p.x + 6, t:p.y - 6, b:p.y + 6 }));
+    });
+    if (!ok){ items[i].el.classList.add('lbl-off'); return; }
+    items[i].el.style.translate = ok[0] + 'px ' + ok[1] + 'px';
+    placed.push({ l:b.left + ok[0] - 2, r:b.right + ok[0] + 2, t:b.top + ok[1] - 1, b:b.bottom + ok[1] + 1 });
+  });
+}
+let lblRaf = 0;
+function declutter2D(){
+  if (lblRaf) return;
+  lblRaf = requestAnimationFrame(() => { lblRaf = 0;
+    const g = groups.project; if (!g.layer || !map.hasLayer(g.layer)) return;
+    const items = []; g.layer.eachLayer(l => { const t = l.getTooltip && l.getTooltip(); if (t && t.options.permanent) items.push({ el:t.getElement(), pri:l.options._pri }); });
+    declutterLabels(items);
+  });
+}
+map.on('zoomend moveend layeradd viewreset resize', declutter2D);
 function drawProjects(){
   const g = groups.project; if (!g.layer) return;
   g.layer.clearLayers();
+  const cq = claimState.claimant, hl = claimantHlOn();
   demoProjects.forEach(pr => {
+    const prHit = !cq || pr.claims.some(c => claimantMatch(c.props.claimant));
+    if (cq && !hl && !prHit) return; /* view only: hide other claimants' projects */
     pr.claims.forEach(c => {
-      L.polygon(c.ring, { pane:g.pane, color:g.color, weight:1.4, fillColor:g.color, fillOpacity:0.28, bubblingMouseEvents:false })
+      const hit = claimantMatch(c.props.claimant);
+      const st = !cq ? { color:g.color, weight:1.4, fillColor:g.color, fillOpacity:0.28 }
+        : hit ? { color:HL_C, weight:3, opacity:1, fillColor:g.color, fillOpacity: hl ? 0.6 : 0.28, _hl:hl }
+        : { color:'#7C8894', weight:0.6, opacity:0.45, fillColor:'#9AA7B3', fillOpacity:0.1 };
+      if (cq && !hl && !hit) return;
+      if (!cq || !hl) Object.assign(st, { color:g.color, weight:1.4 });
+      L.polygon(c.ring, Object.assign({ pane:g.pane, bubblingMouseEvents:false }, st))
         .bindPopup(() => claimPopup(pr, c.props), { maxWidth:340, className:'gg-popup' })
         .bindTooltip(c.props.claim, { pane:g.pane, sticky:true, direction:'top' })
         .addTo(g.layer);
     });
-    L.circleMarker(pr.center, { pane:g.pane, radius:5, color:'#fff', weight:1.5, fillColor:g.color, fillOpacity:1, bubblingMouseEvents:false })
+    L.circleMarker(pr.center, { pane:g.pane, radius:5, color:'#fff', weight:1.5, fillColor:g.color, fillOpacity:1, bubblingMouseEvents:false, _pri:pr.n })
       .bindTooltip(pr.def.name + ' (' + pr.n + ')', { pane:g.pane, permanent:true, direction:'top', offset:[0, -6], className:'proj-label' })
       .bindPopup(() => projectPopup(pr), { maxWidth:320, className:'gg-popup' })
       .addTo(g.layer);
   });
+  setTimeout(declutter2D, 0);
 }
 function zoomToProject(i){ const pr = demoProjects[i]; if (!pr) return; if (!groups.project.visible) setGroupVisible('project', true); map.closePopup(); map.fitBounds(pr.bounds, { padding:[60, 60], maxZoom:15 }); }
 document.addEventListener('click', e => { if (e.target.closest('[data-ptable]')){ openProjectTable(); return; } const b = e.target.closest('[data-proj]'); if (b) zoomToProject(+b.dataset.proj); });
@@ -1876,13 +2094,206 @@ function initClaimsUi(){
   yf.onchange = apply; yt.onchange = apply; $('yearOn').onchange = apply;
   document.querySelectorAll('[data-last]').forEach(b => b.onclick = () => { yf.value = CY - (+b.dataset.last); yt.value = CY; $('yearOn').checked = true; apply(); });
   $('styleMode').onchange = e => { claimState.styleMode = e.target.value; renderLegend(); restyle(groups.claims); updateHistogram(); renderMapLegend(); };
-  const go = () => { claimState.claimant = $('claimantQ').value.trim(); applyWhere(groups.claims); refreshStats();
-    $('claimantHint').textContent = claimState.claimant ? 'Showing claims where the claimant contains "' + claimState.claimant + '".' : ''; };
-  $('claimantGo').onclick = go;
-  $('claimantQ').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
-  $('claimantClear').onclick = () => { $('claimantQ').value = ''; go(); };
+  $('claimantGo').onclick = () => findClaimant($('claimantQ').value);
+  $('claimantHl').onchange = e => { claimState.claimantMode = e.target.checked ? 'highlight' : 'only'; claimantChanged(); };
+  $('claimantClear').onclick = () => { $('claimantQ').value = ''; closeSug(); claimState.claimant = ''; claimState.names = null; claimState.claimantMode = 'only'; claimantChanged(); $('claimantQ').focus(); };
+  initClaimantSuggest();
+  $('claimantTable').onclick = openClaimantTable;
+  $('claimantZoom').onclick = () => findClaimant(claimState.claimant, claimState.names);
   renderLegend();
 }
+function claimantChanged(){
+  const c = claimState.claimant, hl = claimantHlOn();
+  $('claimantHl').checked = hl;
+  $('claimantModeBox').hidden = !c;
+  $('claimantHint').textContent = !c ? 'Start typing a name. Matching claimants appear as you type.'
+    : hl ? 'All claims are on the map. Claims for "' + c + '" are outlined in cyan; the rest are dimmed.'
+    : claimState.names ? 'Showing only claims for "' + c + '"' + (claimState.names.length > 1 ? ' (' + claimState.names.length + ' spellings combined).' : '.')
+    : 'Showing only claims where the claimant contains "' + c + '".';
+  if (c && !groups.claims.visible) setGroupVisible('claims', true);
+  applyWhere(groups.claims); restyle(groups.claims);
+  if (typeof drawProjects === 'function' && groups.project.layer) drawProjects();
+  drawOvrOutlines();
+  document.querySelectorAll('#topClaimants [data-claimant]').forEach(b => b.classList.toggle('sel', !!c && claimantMatch(b.dataset.claimant)));
+  refreshStats(); updateClaimantCount();
+}
+/* dashed outline of an override area while its claimant is selected */
+const ovrOutline = L.layerGroup();
+function drawOvrOutlines(){
+  ovrOutline.clearLayers();
+  CLAIMANT_OVERRIDES.filter(ovrMatchesQ).forEach(o => o.rings.forEach(r => L.polygon(r, { pane:groups.claims.pane, color:'#00A9BD', weight:2, dashArray:'6 5', fill:false, interactive:false }).addTo(ovrOutline)));
+  if (ovrOutline.getLayers().length){ if (!map.hasLayer(ovrOutline)) ovrOutline.addTo(map); } else if (map.hasLayer(ovrOutline)) map.removeLayer(ovrOutline);
+}
+/* ---- Find: select the claimant (view only by default) and zoom to all of their claims */
+let findSeq = 0;
+function waitClaimMeta(ms){
+  const g = groups.claims;
+  g.services.filter(sv => sv.on && !sv.loaded && !sv.loading).forEach(sv => loadService(g, sv));
+  const t0 = Date.now();
+  return new Promise(res => { const tick = () => {
+    const pending = g.services.some(sv => sv.on && !sv.error && (!sv.loaded || (sv.sublayers || []).some(sl => !sl.meta && !sl.svc.error)));
+    if (!pending || Date.now() - t0 > ms) res(); else setTimeout(tick, 150);
+  }; tick(); });
+}
+function extentReq(sl){
+  return new Promise(res => L.esri.request(sl.url + '/query', { where: buildWhere(sl.g, sl, true, true), returnExtentOnly:true, returnCountOnly:true, outSR:4326, f:'json' }, (e, r) => {
+    const x = !e && r && r.extent; const n = r && typeof r.count === 'number' ? r.count : null;
+    if (x && isFinite(x.xmin) && x.xmin !== 'NaN' && (n == null || n > 0)) res({ b: L.latLngBounds([x.ymin, x.xmin], [x.ymax, x.xmax]), n: n == null ? 1 : n, name: sl.svc.name });
+    else res(null);
+  }));
+}
+async function findClaimant(q, names){
+  q = (q || '').trim(); closeSug();
+  names = names && names.length ? names.map(n => String(n).toUpperCase()) : null;
+  const isNew = q.toUpperCase() !== (claimState.claimant || '').toUpperCase() || String(names) !== String(claimState.names);
+  claimState.claimant = q; claimState.names = q ? names : null;
+  if (isNew) claimState.claimantMode = 'only';   /* every new search starts as view only */
+  claimantChanged();
+  if (!q) return;
+  const seq = ++findSeq;
+  $('claimantCount').textContent = 'Finding claims for "' + q + '"...';
+  loadingInc();
+  try {
+    await waitClaimMeta(8000);
+    const jobs = [];
+    eachSub(groups.claims, sl => { if (sl.svc.on && sl.meta && sl.fields.claimant) jobs.push(extentReq(sl)); });
+    const found = (await Promise.all(jobs)).filter(Boolean);
+    CLAIMANT_OVERRIDES.filter(ovrMatchesQ).forEach(o => found.push({ b:o.bounds, n:100, name:o.states.map(c => STATE_NAMES[c] || c).join(', ') }));
+    if (groups.project.layer) demoProjects.forEach(pr => { const hits = pr.claims.filter(c => claimantMatch(c.props.claimant)); if (hits.length) found.push({ b:L.latLngBounds([].concat(...hits.map(c => c.ring))), n:hits.length, name:STATE_NAMES[pr.def.st] + ' (demo)' }); });
+    if (seq !== findSeq) return;
+    if (!found.length){ toast('No claims found for "' + q + '" in the claim services that are switched on.', 5000); updateClaimantCount(); return; }
+    zoomToFound(found);
+  } finally { loadingDec(); }
+}
+function findPadding(){
+  const tl = [40, 40], br = [40, 60];
+  if (isDrawer() && panelOpen()){
+    const r = $('panel').getBoundingClientRect(), m = map.getContainer().getBoundingClientRect();
+    if (window.matchMedia('(max-width:767px) and (orientation:portrait)').matches) br[1] = Math.max(60, m.bottom - r.top + 20);   /* bottom sheet */
+    else tl[0] = Math.max(40, r.right - m.left + 20);                                                                          /* side drawer */
+  }
+  return { paddingTopLeft:tl, paddingBottomRight:br };
+}
+/* claims draw from zoom 9, so never land further out than 9; close groups get a closer view */
+function zoomToFound(found){
+  const all = L.latLngBounds([]); found.forEach(x => all.extend(x.b));
+  const pad = findPadding();
+  let target = all, note = '';
+  if (map.getBoundsZoom(all, false, L.point(pad.paddingTopLeft).add(pad.paddingBottomRight)) < 9){
+    const byArea = {}; found.forEach(x => { (byArea[x.name] = byArea[x.name] || { b:L.latLngBounds([]), n:0 }).b.extend(x.b); byArea[x.name].n += x.n; });
+    const main = Object.entries(byArea).sort((p, q) => q[1].n - p[1].n)[0];
+    target = main[1].b;
+    const areas = Object.keys(byArea);
+    note = areas.length > 1 ? 'Claims for "' + claimState.claimant + '" are spread over ' + areas.join(', ') + '. Showing ' + main[0] + ', the largest group, at zoom 9.'
+      : 'These claims cover too wide an area for one zoom 9 view. Showing the centre of the group at zoom 9.';
+  }
+  keepPanelTs = Date.now() + 2500;
+  const z = Math.max(9, Math.min(13, map.getBoundsZoom(target, false, L.point(pad.paddingTopLeft).add(pad.paddingBottomRight))));
+  if (z === map.getBoundsZoom(target, false, L.point(pad.paddingTopLeft).add(pad.paddingBottomRight))) map.fitBounds(target, Object.assign({ maxZoom:13 }, pad));
+  else {
+    /* centre the group in the part of the map that the panel does not cover */
+    const c = map.project(target.getCenter(), z).add(L.point((pad.paddingBottomRight[0] - pad.paddingTopLeft[0]) / 2, (pad.paddingBottomRight[1] - pad.paddingTopLeft[1]) / 2));
+    map.setView(map.unproject(c, z), z);
+  }
+  if (note) toast(note, 6500);
+}
+
+let claimantNoteShown = false, claimantCountSeq = 0;
+/* how many claims in the current view match the claimant, across BLM services and demo projects */
+const updateClaimantCount = debounce(async () => {
+  const el = $('claimantCount'); const c = claimState.claimant;
+  if (!c){ el.textContent = ''; return; }
+  const seq = ++claimantCountSeq;
+  const jobs = [];
+  if (groups.claims.visible) eachSub(groups.claims, sl => { if (sl.meta && sl.fields.claimant && sl.svc.on && map.hasLayer(sl.layer)) jobs.push(matchCount(sl)); });
+  let demo = 0;
+  if (groups.project.visible){ const bb = map.getBounds(); demoProjects.forEach(pr => pr.claims.forEach(cl => { if (claimantMatch(cl.props.claimant) && bb.contains(L.latLngBounds(cl.ring).getCenter())) demo++; })); }
+  const res = await Promise.all(jobs); if (seq !== claimantCountSeq) return;
+  const ok = res.filter(v => v != null), blm = ok.reduce((x, v) => x + v, 0), tot = blm + demo;
+  let t = !jobs.length && !demo ? 'No matching claims in view.' : fmtN(tot) + ' matching claim' + (tot === 1 ? '' : 's') + ' in view';
+  if (demo) t += ' (' + fmtN(demo) + ' demo)';
+  if (jobs.length && ok.length < jobs.length) t += '. Some services did not answer.';
+  if (map.getZoom() < 9 && tot) t += '. Zoom in to 9 or closer to see them drawn.';
+  el.innerHTML = '<b>' + esc(t) + '</b>';
+}, 350);
+map.on('moveend', () => { if (claimState.claimant) updateClaimantCount(); });
+/* ---- autocomplete: claimant names from every switched-on claim service (whole state), override areas and demo projects */
+let sugSeq = 0, sugItems = [], sugActive = -1;
+function closeSug(){ const ul = $('claimantSug'); ul.hidden = true; ul.innerHTML = ''; sugItems = []; sugActive = -1; $('claimantQ').setAttribute('aria-expanded', 'false'); $('claimantQ').removeAttribute('aria-activedescendant'); }
+function hiliteName(n, q){
+  const i = q ? n.toUpperCase().indexOf(q.toUpperCase()) : -1;
+  return i < 0 ? esc(n) : esc(n.slice(0, i)) + '<mark>' + esc(n.slice(i, i + q.length)) + '</mark>' + esc(n.slice(i + q.length));
+}
+function renderSug(list, q, head){
+  const ul = $('claimantSug'); sugItems = list; sugActive = -1;
+  if (!list.length){ ul.innerHTML = q.length >= 2 ? '<li class="fc-sug-none" role="presentation">No claimant names match "' + esc(q) + '" yet.</li>' : ''; ul.hidden = !ul.innerHTML; $('claimantQ').setAttribute('aria-expanded', String(!ul.hidden)); return; }
+  ul.innerHTML = (head ? '<li class="fc-sug-h" role="presentation">' + esc(head) + '</li>' : '') +
+    list.map((it, i) => {
+      const sub = it.all ? it.groups + ' names, ' + it.spell + ' spellings' : [it.names && it.names.length > 1 ? it.names.length + ' spellings' : '', it.where].filter(Boolean).join(' · ');
+      return '<li role="option" id="sug' + i + '" data-i="' + i + '" aria-selected="false"' + (it.all ? ' class="fc-sug-all"' : '') + '><span>' + (it.all ? 'All names containing "<mark>' + esc(q) + '</mark>"' : hiliteName(it.name, q)) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</li>';
+    }).join('');
+  ul.hidden = false; $('claimantQ').setAttribute('aria-expanded', 'true');
+}
+function moveSug(d){
+  if (!sugItems.length) return;
+  sugActive = (sugActive + d + sugItems.length) % sugItems.length;
+  $('claimantSug').querySelectorAll('[role=option]').forEach((li, i) => { li.classList.toggle('on', i === sugActive); li.setAttribute('aria-selected', i === sugActive); if (i === sugActive) li.scrollIntoView({ block:'nearest' }); });
+  $('claimantQ').setAttribute('aria-activedescendant', 'sug' + sugActive);
+}
+function pickSug(i){ const it = sugItems[i]; if (!it) return; $('claimantQ').value = it.name; findClaimant(it.name, it.all ? null : it.names); }
+function distinctReq(sl, q){
+  const f = sl.fields.claimant, qq = q.toUpperCase().replace(/'/g, "''");
+  return new Promise(res => L.esri.request(sl.url + '/query', { where:'UPPER(' + f + ") LIKE '%" + qq + "%'", outFields:f, returnDistinctValues:true, returnGeometry:false, orderByFields:f, resultRecordCount:40 }, (e, r) => {
+    res(e || !r ? [] : (r.features || []).map(x => { const a = x.attributes || {}; const k = Object.keys(a).find(y => y.toLowerCase() === f.toLowerCase()); return k ? a[k] : null; }).filter(Boolean).map(n => ({ name:String(n).trim(), raw:String(n), where:sl.svc.code })));
+  }));
+}
+const runSuggest = debounce(async () => {
+  const q = $('claimantQ').value.trim(); const seq = ++sugSeq;
+  if (q.length < 2){
+    const top = lastTopClaimants.slice(0, 8).map(n => ({ name:n, where:'' }));
+    if (document.activeElement === $('claimantQ') && top.length && !q) renderSug(top, '', 'Top claimants in view'); else closeSug();
+    return;
+  }
+  const local = [];
+  CLAIMANT_OVERRIDES.forEach(o => { if (o.key.indexOf(q.toUpperCase()) >= 0) local.push({ name:o.claimant, raw:o.claimant, where:o.states.join(', ') }); });
+  demoProjects.forEach(pr => { const n = pr.def.name + ' Resources LLC (fictional)'; if (n.toUpperCase().indexOf(q.toUpperCase()) >= 0) local.push({ name:n, raw:n, where:pr.def.st + ' demo' }); });
+  renderSug(mergeSug(local, q), q);   /* show local names straight away */
+  await waitClaimMeta(4000); if (seq !== sugSeq) return;
+  const jobs = []; eachSub(groups.claims, sl => { if (sl.svc.on && sl.meta && sl.fields.claimant) jobs.push(distinctReq(sl, q)); });
+  const remote = [].concat(...await Promise.all(jobs)); if (seq !== sugSeq || $('claimantQ').value.trim() !== q) return;
+  renderSug(mergeSug(local.concat(remote), q), q);
+}, 220);
+function mergeSug(list, q){
+  const m = {}, Q = q.toUpperCase();
+  list.forEach(it => {
+    const k = normName(it.name);
+    const gp = m[k] || (m[k] = { spell:{}, raws:new Set(), st:new Set() });
+    gp.spell[it.name] = (gp.spell[it.name] || 0) + 1; gp.raws.add((it.raw || it.name).toUpperCase());
+    if (it.where) it.where.split(', ').forEach(w => gp.st.add(w));
+  });
+  const groups = Object.values(m).map(gp => {
+    /* show the spelling used in the most states; ties go to the shorter one */
+    const name = Object.entries(gp.spell).sort((x, y) => y[1] - x[1] || x[0].length - y[0].length)[0][0];
+    return { name, names:[...gp.raws], where:[...gp.st].join(', ') };
+  }).sort((x, y) => (x.name.toUpperCase().startsWith(Q) ? 0 : 1) - (y.name.toUpperCase().startsWith(Q) ? 0 : 1) || x.name.localeCompare(y.name)).slice(0, 12);
+  if (groups.length > 1) groups.unshift({ all:true, name:q, groups:groups.length, spell:groups.reduce((n, gp) => n + gp.names.length, 0) });
+  return groups;
+}
+function initClaimantSuggest(){
+  const inp = $('claimantQ'), ul = $('claimantSug');
+  inp.addEventListener('input', runSuggest);
+  inp.addEventListener('focus', runSuggest);
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown'){ e.preventDefault(); if (ul.hidden) runSuggest(); else moveSug(1); }
+    else if (e.key === 'ArrowUp'){ e.preventDefault(); moveSug(-1); }
+    else if (e.key === 'Enter'){ e.preventDefault(); sugSeq++; if (sugActive >= 0) pickSug(sugActive); else findClaimant(inp.value); }
+    else if (e.key === 'Escape' && (!ul.hidden || inp.value)){ e.preventDefault(); e.stopPropagation(); sugSeq++; closeSug(); }   /* Esc closes the list but keeps the text (browsers otherwise clear search boxes) */
+  });
+  inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) closeSug(); }, 150));
+  ul.addEventListener('mousedown', e => e.preventDefault());   /* keep focus in the box while choosing */
+  ul.addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (li) pickSug(+li.dataset.i); });
+}
+(function pinShadow(){ const pb = document.querySelector('.panel-body'), pin = $('dashPin'); if (!pb || !pin) return; pb.addEventListener('scroll', () => pin.classList.toggle('stuck', pb.scrollTop > 2), { passive:true }); })();
 function renderFieldReport(){
   const subs = []; eachSub(groups.claims, sl => { if (sl.meta) subs.push(sl); });
   if (!subs.length) return;
@@ -1904,7 +2315,22 @@ function statReq(sl, extra){
     L.esri.request(sl.url + '/query', params, (err, r) => res(err ? null : r));
   });
 }
+/* claims in view matching the claimant, correcting for override areas */
+async function matchCount(sl){
+  const g = sl.g, os = ovrsFor(sl);
+  const base = statReq(sl, { returnCountOnly:true, where: buildWhere(g, sl, true, true) }).then(r => r && typeof r.count === 'number' ? r.count : null);
+  if (!os.length) return base;
+  let n = await base; if (n == null) return null;
+  for (const o of os){
+    const geom = ovrViewGeom(o); if (!geom) continue;
+    const inRaw = await geomReq(sl, buildWhere(g, sl, true, true), geom, { returnCountOnly:true });   /* renamed away from their BLM claimant */
+    if (inRaw && typeof inRaw.count === 'number') n -= inRaw.count;
+    if (ovrMatchesQ(o)){ const all = await geomReq(sl, buildWhere(g, sl, false), geom, { returnCountOnly:true }); if (all && typeof all.count === 'number') n += all.count; }
+  }
+  return Math.max(0, n);
+}
 function countInView(sl){
+  if (sl.g && sl.g.key === 'claims' && claimState.claimant && !claimantHlOn() && sl.fields && sl.fields.claimant && !sl.fields.count) return matchCount(sl);
   if (sl.fields && sl.fields.count){
     return statReq(sl, { outStatistics: JSON.stringify([{ statisticType:'sum', onStatisticField: sl.fields.count, outStatisticFieldName:'total' }]) })
       .then(r => { const a = r && r.features && r.features[0] && r.features[0].attributes; if (!a) return null; const k = Object.keys(a).find(x => x.toLowerCase() === 'total'); return k ? a[k] : null; });
@@ -1912,6 +2338,7 @@ function countInView(sl){
   return statReq(sl, { returnCountOnly:true }).then(r => r && typeof r.count === 'number' ? r.count : null);
 }
 let statsTok = 0;
+let lastTopClaimants = [];
 const refreshStats = debounce(async () => {
   const tok = ++statsTok;
   $('kZoom').textContent = map.getZoom();
@@ -1933,20 +2360,34 @@ const refreshStats = debounce(async () => {
     const cjobs = [];
     cg.services.filter(s => s.on && s.loaded).forEach(s => s.sublayers.filter(sl => sl.meta && sl.fields.claimant).forEach(sl => {
       const cf = sl.fields.claimant;
-      cjobs.push(statReq(sl, { groupByFieldsForStatistics: cf, outStatistics: JSON.stringify([{ statisticType:'count', onStatisticField: cf, outStatisticFieldName:'n' }]), orderByFields:'n DESC', resultRecordCount: 15 })
-        .then(r => ({ cf, r })));
+      const onlyW = buildWhere(cg, sl, !claimantHlOn(), true);
+      const stat = { groupByFieldsForStatistics: cf, outStatistics: JSON.stringify([{ statisticType:'count', onStatisticField: cf, outStatisticFieldName:'n' }]), orderByFields:'n DESC' };
+      cjobs.push(statReq(sl, Object.assign({ where: onlyW, resultRecordCount: 15 }, stat)).then(r => ({ cf, r })));
+      ovrsFor(sl).forEach(o => {
+        const geom = ovrViewGeom(o); if (!geom) return;
+        cjobs.push(geomReq(sl, onlyW, geom, stat).then(r => ({ cf, r, sign:-1 })));   /* take the area's claims away from their BLM names */
+        if (claimantHlOn() || !claimState.claimant || ovrMatchesQ(o))
+          cjobs.push(geomReq(sl, buildWhere(cg, sl, false), geom, { returnCountOnly:true }).then(r => ({ cf, add:o.claimant, n: r && typeof r.count === 'number' ? r.count : 0 })));
+      });
     }));
     if (!cjobs.length){ $('topClaimants').innerHTML = '<p class="hint">No claimant field available in the loaded claim services.</p>'; }
     else {
       const cres = await Promise.all(cjobs); if (tok !== statsTok) return;
       const agg = {};
-      cres.forEach(({ cf, r }) => ((r && r.features) || []).forEach(f => {
-        const a = f.attributes || {}; const kName = Object.keys(a).find(x => x.toLowerCase() === cf.toLowerCase()); const kN = Object.keys(a).find(x => x.toLowerCase() === 'n');
-        const name = kName ? a[kName] : null; if (!name) return; agg[name] = (agg[name] || 0) + (kN ? a[kN] : 0);
-      }));
+      cres.forEach(({ cf, r, sign, add, n }) => {
+        if (add){ if (n) agg[add] = (agg[add] || 0) + n; return; }
+        ((r && r.features) || []).forEach(f => {
+          const a = f.attributes || {}; const kName = Object.keys(a).find(x => x.toLowerCase() === cf.toLowerCase()); const kN = Object.keys(a).find(x => x.toLowerCase() === 'n');
+          const name = kName ? a[kName] : null; if (!name) return; agg[name] = (agg[name] || 0) + (kN ? a[kN] : 0) * (sign || 1);
+        });
+      });
+      Object.keys(agg).forEach(k => { if (agg[k] <= 0) delete agg[k]; });
+      lastTopClaimants = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 10).map(e => e[0]);
       const top = Object.entries(agg).sort((a, b) => b[1] - a[1]).slice(0, 10); const mx = top.length ? top[0][1] : 1;
       $('topClaimants').innerHTML = top.length ? top.map(([n, v]) => '<div class="bar click" data-claimant="' + esc(n) + '" title="Show only ' + esc(n) + '"><span class="lbl">' + esc(n) + '</span><span class="track"><span class="fill" style="display:block;width:' + (v / mx * 100).toFixed(1) + '%;background:#3B6EA8"></span></span><span class="n">' + fmtN(v) + '</span></div>').join('') + '<p class="hint">Click a name to filter the map to that claimant.</p>'
         : '<p class="hint">The services did not return claimant totals for this view.</p>';
+      const cq = (claimState.claimant || '').toUpperCase();
+      document.querySelectorAll('#topClaimants [data-claimant]').forEach(b => b.classList.toggle('sel', !!cq && claimantMatch(b.dataset.claimant)));
     }
   }
   /* notices */
@@ -1962,7 +2403,9 @@ const refreshStats = debounce(async () => {
 
 $('topClaimants').addEventListener('click', e => {
   const b = e.target.closest('[data-claimant]'); if (!b) return;
-  $('claimantQ').value = b.dataset.claimant; $('claimantGo').click();
+  const k = normName(b.dataset.claimant), same = [...document.querySelectorAll('#topClaimants [data-claimant]')].map(x => x.dataset.claimant).filter(n => normName(n) === k);
+  $('claimantQ').value = b.dataset.claimant; findClaimant(b.dataset.claimant, same);
+
 });
 
 function updateHistogram(){
@@ -2121,6 +2564,7 @@ function openTable(cfg){
   TV.cfg = cfg; TV.rows = []; TV.sel.clear(); TV.sortKey = null; TV.sortDir = 1; TV.cursor = null;
   $('tpFilter').value = cfg.filter || ''; $('tpTitle').textContent = cfg.title;
   $('tpExtent').hidden = !cfg.extent; $('tpRefresh').hidden = !cfg.extent;
+  $('tpAllOpt').textContent = cfg.allLabel || 'Whole state'; if (cfg.extentDefault) $('tpExtent').value = cfg.extentDefault;
   $('tablePanel').hidden = false; $('panel').classList.add('table-mode'); $('panelTitle').textContent = 'Table view';
   if ($('panel').classList.contains('collapsed')) setPanel(true);
   $('tablePanel').querySelector('.tp-body').scrollLeft = 0;
@@ -2210,6 +2654,64 @@ function initTable(){
     TV.sel.add(r.id); drawHighlight(); renderTable(); zoomRows([r]);
   });
 }
+/* every claim of the selected claimant: all switched-on states, override areas and demo projects */
+function openClaimantTable(){
+  if (!claimState.claimant) return;
+  const g = groups.claims, label = claimState.claimant;
+  const cols = [ {k:'claimant',l:'Claimant'}, {k:'state',l:'State'}, {k:'name',l:'Claim name'}, {k:'serial',l:'Serial no.'}, {k:'year',l:'Year staked',num:true,raw:true},
+    {k:'date',l:'Location date'}, {k:'status',l:'Status'}, {k:'type',l:'Claim type'}, {k:'count',l:'Claims',num:true} ];
+  let jobs = null, seen = null;
+  const one = async (cursor, mode) => {
+      if (!cursor){
+        seen = new Set(); await waitClaimMeta(8000); jobs = [];
+        eachSub(g, sl => {
+          if (!sl.svc.on || !sl.meta || !sl.fields.claimant) return;
+          jobs.push({ sl, where: buildWhere(g, sl, true, true) });
+          ovrsFor(sl).filter(ovrMatchesQ).forEach(o => jobs.push({ sl, where: buildWhere(g, sl, false), area:o }));   /* claims renamed by an override area */
+        });
+        jobs.push({ demo:true });
+        cursor = { ji:0, off:0 };
+      }
+      const job = jobs[cursor.ji];
+      const next = r => { const more = r.more || cursor.ji < jobs.length - 1; return { rows:r.rows, more, next: r.more ? { ji:cursor.ji, off:cursor.off + r.n } : (cursor.ji < jobs.length - 1 ? { ji:cursor.ji + 1, off:0 } : null) }; };
+      if (job.demo){
+        const b = map.getBounds(), rows = [];
+        if (groups.project.layer) demoProjects.forEach(pr => pr.claims.forEach((c, i) => {
+          if (!claimantMatch(c.props.claimant)) return; const cb = L.latLngBounds(c.ring); if (mode === 'view' && !b.intersects(cb)) return;
+          rows.push({ id:'p' + pr.idx + '_' + i, cells:{ claimant:c.props.claimant, state:STATE_NAMES[pr.def.st] + ' (demo)', name:c.props.claim, serial:c.props.serial + ' (demo)', year:c.props.year, date:c.props.date, status:'Active (fictional)', type:'Lode' },
+            bounds:cb, geo:() => L.polygon(c.ring, HL), popup:() => claimPopup(pr, c.props) });
+        }));
+        return next({ rows, more:false, n:rows.length });
+      }
+      const sl = job.sl;
+      const r = await new Promise((res, rej) => {
+        let q = L.esri.query({ url:sl.url }).where(job.where).limit(PAGE).offset(cursor.off).precision(6);
+        if (sl.meta.objectIdField) q = q.orderBy(sl.meta.objectIdField, 'ASC');
+        if (job.area){
+          const vb = map.getBounds(), rings = job.area.rings.map(rg => mode === 'view' ? (clipRing(rg, vb) || []).map(p => [p[1], p[0]]) : rg).filter(rg => rg.length > 2);
+          if (!rings.length) return res({ feats:[], raw:null });
+          q = q.intersects(L.polygon(rings));
+        } else if (mode === 'view') q = q.intersects(map.getBounds());
+        q.run((err, fc, raw) => err ? rej(err) : res({ feats:(fc && fc.features) || [], raw }));
+      });
+      const oid = sl.meta.objectIdField, rows = [];
+      r.feats.forEach((f, i) => {
+        if (!claimantMatch(effClaimant(sl, f))) return;   /* drops claims an override area gives to someone else */
+        const id = sl.url + '#' + (f.id != null ? f.id : (oid && f.properties ? f.properties[oid] : cursor.off + i));
+        if (seen.has(id)) return; seen.add(id);
+        const row = rowFromFeature(g, sl, f, id); row.cells.state = sl.svc.name; rows.push(row);
+      });
+      return next({ rows, more: !!((r.raw && r.raw.exceededTransferLimit) || r.feats.length === PAGE), n:r.feats.length });
+  };
+  openTable({ kind:'claimant', title:'Claims of ' + label, extent:true, allLabel:'All matching claims', extentDefault:'all', columns:cols,
+    /* walk through the states until there is a useful page, so states without matches never show as empty pages */
+    fetch: async (cursor, mode) => {
+      let acc = [], c = cursor, r;
+      do { r = await one(c, mode); acc = acc.concat(r.rows); c = r.next; } while (r.more && c && acc.length < 200);
+      return { rows:acc, next:c, more:!!(r.more && c) };
+    },
+    onZoom:() => { if (!g.visible) setGroupVisible('claims', true); } });
+}
 function openProjectTable(){
   openTable({ kind:'project', title:'Lode Claims (Demo)', extent:false,
     columns:[ {k:'claim',l:'Claim'}, {k:'project',l:'Project'}, {k:'state',l:'State'}, {k:'serial',l:'Serial no. (demo)'}, {k:'claimant',l:'Claimant'},
@@ -2234,10 +2736,11 @@ function ensureMeta(g, svc){
 function rowFromFeature(g, sl, f, key){
   const p = f.properties || {}; const fd = sl.fields || {}; const fmap = {}; ((sl.meta && sl.meta.fields) || []).forEach(x => fmap[x.name] = x);
   const v = n => n && p[n] != null && p[n] !== '' ? fmtVal(fmap[n], p[n]) : null;
-  const cells = { claimant:v(fd.claimant), operator:v(fd.operator) || v(fd.claimant), name:v(fd.name), serial:v(fd.serial), date:v(fd.date), status:v(fd.status), type:v(fd.type),
+  const ovc = ovrFor(sl, f) ? ovrFor(sl, f).claimant : null;
+  const cells = { claimant:ovc || v(fd.claimant), operator:v(fd.operator) || ovc || v(fd.claimant), name:v(fd.name), serial:v(fd.serial), date:v(fd.date), status:v(fd.status), type:v(fd.type),
     year:getYear(sl, p), count:fd.count ? p[fd.count] : null, layer:sl.name || null };
   let bounds = null; try { bounds = L.geoJSON(f).getBounds(); } catch(e){}
-  return { id:key, cells, bounds, popup:() => popupHtml(g, sl, p), geo:() => L.geoJSON(f, { style:() => HL, pointToLayer:(ff, ll) => L.circleMarker(ll, Object.assign({}, HL, { radius:9, fillOpacity:0.3 })) }) };
+  return { id:key, cells, bounds, popup:() => popupHtml(g, sl, p, f), geo:() => L.geoJSON(f, { style:() => HL, pointToLayer:(ff, ll) => L.circleMarker(ll, Object.assign({}, HL, { radius:9, fillOpacity:0.3 })) }) };
 }
 function fetchServicePage(g, subs, cursor, mode){
   cursor = cursor || { si:0, off:0 };
@@ -2407,6 +2910,7 @@ function renderSources(){
     '<div class="sub-h">Notices and plans</div>' + NOTICE_SERVICES.map(x => s(x.name, x.url)).join('') +
     '<div class="sub-h">Surface management agency (BLM)</div>' + s('SMA dynamic service', sma.url) + s('SMA overview tiles', SMA_TILES_URL) +
     '<div class="sub-h">USGS</div>' + s('MRDS (WMS)', MRDS_WMS + ' layer: ' + MRDS_LAYER) + s('Earth MRI', 'USGS Earth MRI Acquisitions V16.0 (GeoJSON embedded in this file)') + s('ASTER mineral alteration', 'Coming soon') +
+    '<div class="sub-h">Claimants set in the dashboard</div>' + CLAIMANT_OVERRIDES.map(o => s(o.claimant, o.area + '. Shown instead of the BLM claimant for claims inside this area.')).join('') +
     '<div class="sub-h">3D view</div>' + s('Terrain', 'AWS Terrain Tiles (terrarium), built from USGS 3DEP, SRTM and GMTED') + s('3D engine', 'MapLibre GL JS ' + ML_VER + ' (loaded the first time 3D is opened)') +
     '<div class="sub-h">Project claims (demo)</div><p class="src">Fictional claims generated inside this file for demonstration. Not real BLM records.</p>' +
     '<p class="hint">Live data from public BLM and USGS services. Review before presenting to clients.</p>';
@@ -2466,7 +2970,7 @@ syncPanelChrome();
 /* ---- small screens: picking something on the map tidies the panels away */
 let panelClickTs = 0;
 $('panel').addEventListener('click', () => { panelClickTs = Date.now(); }, true);
-map.on('movestart', () => { if (isDrawer() && panelOpen() && Date.now() - panelClickTs < 900 && !V3.syncing) setPanel(false); });
+map.on('movestart', () => { if (isDrawer() && panelOpen() && Date.now() - panelClickTs < 900 && Date.now() > keepPanelTs && !V3.syncing) setPanel(false); });
 /* on phones a popup takes the top of the screen: map buttons step aside until it closes */
 map.on('popupopen', () => { document.body.classList.toggle('popup-up', isCompact()); });
 map.on('popupclose', () => { setTimeout(() => { if (!map._popup || !map.hasLayer(map._popup)) document.body.classList.remove('popup-up'); }, 0); });
@@ -2603,14 +3107,14 @@ function v3Collect(){
       return;
     }
     if (!(l instanceof L.Path) || pane.startsWith('bm_')) return;
-    const o = l.options; if (o.stroke === false && !o.fill) return;
+    const o = l.options; if (o._hide || (o.stroke === false && !o.fill)) return;
     let gj; try { gj = l.toGeoJSON(6); } catch(e){ return; }
     if (!gj || !gj.geometry) return;
     const isPt = l instanceof L.CircleMarker;
     const color = o.color || '#3388ff', fillColor = o.fillColor || color;
     const i = lookup.push(l) - 1;
     feats.push({ type:'Feature', geometry: gj.geometry, properties:{
-      _i:i, _z:z + (isPt ? 0.5 : 0), _c:color, _w: o.stroke === false ? 0 : (o.weight == null ? 3 : o.weight), _o:(o.opacity == null ? 1 : o.opacity) * po,
+      _i:i, _z:z + (isPt ? 0.5 : 0) + (o._hl ? 0.3 : 0), _c:color, _w: o.stroke === false ? 0 : (o.weight == null ? 3 : o.weight), _o:(o.opacity == null ? 1 : o.opacity) * po,
       _f:fillColor, _fo: o.fill === false ? 0 : (o.fillOpacity == null ? 0.2 : o.fillOpacity) * po, _r: isPt ? (o.radius || 6) : 0,
       _d: o.dashArray ? 1 : 0, _int: o.interactive === false ? 0 : 1 } });
     const tt = l.getTooltip && l.getTooltip();
@@ -2652,6 +3156,7 @@ function v3Sync(){
     const el = document.createElement('div'); el.className = 'gg3d-label ' + x.cls; el.textContent = x.txt;
     V3.labels[x.key] = new maplibregl.Marker({ element:el, anchor:'bottom', offset:[0, -9] }).setLngLat([x.ll.lng, x.ll.lat]).addTo(m);
   });
+  declutter3D();
 }
 const v3SyncD = debounce(v3Sync, 220);
 function v3Refresh(){ if (V3 && V3.on) v3SyncD(); }
@@ -2700,6 +3205,7 @@ function v3Build(){
     const f = v3Pick(e.point); m.getCanvas().style.cursor = f ? 'pointer' : '';
   });
   m.on('click', v3Click);
+  m.on('moveend', declutter3D); m.on('move', () => { if (Date.now() - lbl3Ts > 160) declutter3D(); });
   v3MouseNav(m);
   m.on('dataloading', () => { if (!V3.busy){ V3.busy = true; loadingInc(); } });
   m.on('idle', () => { if (V3.busy){ V3.busy = false; loadingDec(); } });
@@ -2776,6 +3282,13 @@ function v3MouseNav(m){
   box.addEventListener('click', e => { if (eatClick && cvs.contains(e.target)){ eatClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
   box.addEventListener('contextmenu', e => { if (cvs.contains(e.target)) e.preventDefault(); }, true);
   box.addEventListener('auxclick', e => { if (e.button === 1 && cvs.contains(e.target)) e.preventDefault(); }, true);
+}
+let lbl3Raf = 0, lbl3Ts = 0;
+function declutter3D(){
+  if (lbl3Raf || !V3.on) return;
+  lbl3Raf = requestAnimationFrame(() => { lbl3Raf = 0; lbl3Ts = Date.now();
+    declutterLabels(Object.values(V3.labels).map(mk => { const el = mk.getElement(); const n = /\((\d+)\)\s*$/.exec(el.textContent); return { el, pri: n ? +n[1] : 0 }; }));
+  });
 }
 function v3Ctl(el){ return { onAdd(){ el.classList.add('maplibregl-ctrl'); return el; }, onRemove(){ el.remove(); } }; }
 
@@ -2871,6 +3384,52 @@ function v3Click(e){
   if (l && l._map) l.fire('click', ev, true);
   else map.fire('click', ev);
 }
+/* things on top of the 3D canvas that a popup must not cover */
+function v3Obstacles(){
+  const box = V3.map.getContainer();
+  const sel = ['.maplibregl-ctrl-top-left > .maplibregl-ctrl', '.v3-right > *', '.v3-legend-slot > *', '.maplibregl-ctrl-bottom-left > .maplibregl-ctrl', '.maplibregl-ctrl-attrib'];
+  const out = [];
+  box.querySelectorAll(sel.join(',')).forEach(el => {
+    const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return;
+    let hid = false; for (let p = el.parentElement; p && p !== box; p = p.parentElement){ const c = getComputedStyle(p); if (c.visibility === 'hidden' || c.display === 'none'){ hid = true; break; } }
+    if (hid) return;
+    const r = el.getBoundingClientRect(); if (r.width && r.height) out.push(r);
+  });
+  const co = $('coords'); if (co && co.offsetParent){ const r = co.getBoundingClientRect(); if (r.width) out.push(r); }
+  return out;
+}
+/* pan so the popup sits in the nearest spot that overlaps nothing; if nothing is free, the spot with the least overlap */
+function v3PlacePopup(pop, onlyIfNeeded, tries){
+  tries = tries || 0;
+  const el = pop && pop.getElement(); if (!el || V3.popup !== pop || !V3.map) return;
+  const P = el.getBoundingClientRect(), B = V3.map.getContainer().getBoundingClientRect(), pad = 10;
+  const obs = v3Obstacles().map(r => ({ l:r.left - pad, t:r.top - pad, r:r.right + pad, b:r.bottom + pad }));
+  const w = P.width, h = P.height;
+  const over = (x, y) => { let a = 0; obs.forEach(o => { const ix = Math.min(x + w, o.r) - Math.max(x, o.l), iy = Math.min(y + h, o.b) - Math.max(y, o.t); if (ix > 0 && iy > 0) a += ix * iy; }); return a; };
+  const minX = B.left + pad, maxX = Math.max(minX, B.right - pad - w), minY = B.top + pad, maxY = Math.max(minY, B.bottom - pad - h);
+  const cx = Math.min(maxX, Math.max(minX, P.left)), cy = Math.min(maxY, Math.max(minY, P.top));
+  if (onlyIfNeeded && cx === P.left && cy === P.top && !over(P.left, P.top)) return;
+  let best = { x:cx, y:cy, s:over(cx, cy) * 50 + Math.hypot(cx - P.left, cy - P.top) };   /* staying put (or just inside the edges) is tried first */
+  const step = 12;
+  for (let y = minY; y <= maxY + 0.5; y += step){
+    for (let x = minX; x <= maxX + 0.5; x += step){
+      const a = over(x, y), d = Math.hypot(x - P.left, y - P.top), score = a * 50 + d;
+      if (score < best.s) best = { x, y, s:score };
+    }
+    /* also try the exact edges so a popup can sit flush against a free side */
+    [maxX].forEach(x => { const a = over(x, y), d = Math.hypot(x - P.left, y - P.top), score = a * 50 + d; if (score < best.s) best = { x, y, s:score }; });
+  }
+  const dx = P.left - best.x, dy = P.top - best.y;
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+  /* exact move: shift the camera in map space so the popup's point lands where the popup needs it
+     (a plain pixel pan falls short on a tilted map, especially towards the horizon) */
+  const m = V3.map, L0 = pop.getLngLat(), A = m.project(L0), Tpt = [A.x - dx, A.y - dy];
+  const MC = maplibregl.MercatorCoordinate, lm = MC.fromLngLat(L0), gm = MC.fromLngLat(m.unproject(Tpt)), cm = MC.fromLngLat(m.getCenter());
+  const nc = new MC(cm.x + (lm.x - gm.x), cm.y + (lm.y - gm.y)).toLngLat();
+  m.easeTo({ center:nc, duration: reduceMotion() ? 0 : 350 });
+  /* on a tilted map a pixel pan is not exact everywhere: check again when the move ends */
+  if (tries < 2) V3.map.once('moveend', () => setTimeout(() => v3PlacePopup(pop, true, tries + 1), 30));
+}
 function v3ClosePopup(){
   if (V3.obs){ V3.obs.disconnect(); V3.obs = null; }
   const p = V3.popup; V3.popup = null; V3.popupSrc = null;
@@ -2884,20 +3443,12 @@ function v3ShowPopup(lp){
   copy();
   if (node){ V3.obs = new MutationObserver(copy); V3.obs.observe(node, { childList:true, subtree:true, characterData:true }); }
   const ll = lp.getLatLng();
-  const pop = new maplibregl.Popup({ maxWidth:'340px', className:'gg3d-popup', closeOnClick:false, focusAfterOpen:false, offset:8 })
+  const pop = new maplibregl.Popup({ maxWidth:'340px', className:'gg3d-popup', closeOnClick:false, focusAfterOpen:false, offset:8, anchor:'bottom' })
     .setLngLat([ll.lng, ll.lat]).setDOMContent(wrap).addTo(V3.map);
   V3.popup = pop; V3.popupSrc = lp;
-  /* MapLibre does not pan popups into view: nudge the camera so the whole popup is on screen */
-  requestAnimationFrame(() => {
-    const el = pop.getElement(); if (!el || V3.popup !== pop) return;
-    const r = el.getBoundingClientRect(), b = V3.map.getContainer().getBoundingClientRect(), pad = 12;
-    let dx = 0, dy = 0;
-    if (r.bottom > b.bottom - 52) dy = r.bottom - b.bottom + 52; /* clear of the coordinate bar */
-    if (r.top - dy < b.top + pad) dy = r.top - b.top - pad;
-    if (r.right > b.right - pad) dx = r.right - b.right + pad;
-    if (r.left - dx < b.left + pad) dx = r.left - b.left - pad;
-    if (dx || dy) V3.map.panBy([dx, dy], { duration: reduceMotion() ? 0 : 300 });
-  });
+  /* place the whole popup in open map canvas: clear of the panels, buttons, legend, scale and coordinate bar */
+  requestAnimationFrame(() => v3PlacePopup(pop));
+  setTimeout(() => v3PlacePopup(pop, true), 450);   /* again once late content (lookups, images) has settled */
   pop.on('close', () => { if (V3.popup !== pop) return; V3.popup = null; V3.popupSrc = null; if (V3.obs){ V3.obs.disconnect(); V3.obs = null; } map.closePopup(lp); });
 }
 map.on('popupopen', e => { if (V3.on) v3ShowPopup(e.popup); });
@@ -2907,19 +3458,29 @@ map.on('popupclose', e => { if (V3.on && V3.popupSrc === e.popup) v3ClosePopup()
 function setViewButtons(){
   document.querySelectorAll('[data-view]').forEach(b => { const on = (b.dataset.view === '3d') === !!V3.on; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
 }
-async function enter3D(){
+/* default 3D camera, measured from the reference screenshot (map area 1529 x 882 px): centred over northeast Oklahoma,
+   tilted 59 degrees, turned 3.6 degrees from north. Zoom scales with the map size so phones and small windows see the same area. */
+const V3_DEFAULT = { center:[-95.44, 36.87], zoom:4.15, pitch:59, bearing:3.6, w:1529, h:882 };
+function v3DefaultCam(){
+  const r = $('mapwrap').getBoundingClientRect();
+  const k = Math.min((r.width || V3_DEFAULT.w) / V3_DEFAULT.w, (r.height || V3_DEFAULT.h) / V3_DEFAULT.h);
+  return { center:V3_DEFAULT.center.slice(), zoom:Math.max(2, V3_DEFAULT.zoom + Math.log2(k)), pitch:V3_DEFAULT.pitch, bearing:V3_DEFAULT.bearing };
+}
+async function enter3D(cam, quiet){
+  if (cam && !Array.isArray(cam.center)) cam = null;   /* called from a click handler with an event */
+  const say = (t, ms) => { if (!quiet) toast(t, ms); };   /* at start-up, a device without 3D simply stays in 2D */
   if (V3.on || V3.entering) return;
   V3.entering = true; setViewButtons();
   loadingInc();
   try { await loadMapLibre(); }
-  catch(err){ loadingDec(); V3.entering = false; setViewButtons(); toast('The 3D view could not load. Check the internet connection, or ask IT whether cdn.jsdelivr.net is blocked.', 7000); return; }
+  catch(err){ loadingDec(); V3.entering = false; setViewButtons(); say('The 3D view could not load. Check the internet connection, or ask IT whether cdn.jsdelivr.net is blocked.', 7000); return; }
   loadingDec();
-  if (!webglOk()){ V3.entering = false; setViewButtons(); toast('The 3D view needs WebGL, which this browser has turned off. Turn on hardware acceleration in the browser settings, then try again.', 8000); return; }
+  if (!webglOk()){ V3.entering = false; setViewButtons(); say('The 3D view needs WebGL, which this browser has turned off. Turn on hardware acceleration in the browser settings, then try again.', 8000); return; }
   if (!V3.map){
     $('map3d').hidden = false;
     try { v3Build(); }
     catch(err){ $('map3d').hidden = true; if (V3.map){ try { V3.map.remove(); } catch(e){} V3.map = null; } V3.entering = false; setViewButtons();
-      toast('The 3D view could not start on this device (' + (err && err.message ? String(err.message).slice(0, 80) : 'graphics error') + ').', 8000); return; }
+      say('The 3D view could not start on this device (' + (err && err.message ? String(err.message).slice(0, 80) : 'graphics error') + ').', 8000); return; }
   }
   if (swipe.on){ $('swipeOn').checked = false; setSwipe(false); toast('Swipe compare works in 2D only, so it is off while 3D is open.'); }
   V3.on = true; V3.entering = false;
@@ -2934,8 +3495,8 @@ async function enter3D(){
   V3.built = true;
   setViewButtons();
   if (lp) v3ShowPopup(lp);
-  const tilt = () => V3.map.easeTo({ pitch: Math.max(V3.map.getPitch(), 58), bearing: V3.map.getBearing() || -14, duration: reduceMotion() ? 0 : 1400 });
-  v3WhenReady(tilt);
+  if (cam) V3.map.jumpTo(cam);   /* start-up: open straight on the default view */
+  else { const tilt = () => V3.map.easeTo({ pitch: Math.max(V3.map.getPitch(), 58), bearing: V3.map.getBearing() || -14, duration: reduceMotion() ? 0 : 1400 }); v3WhenReady(tilt); }
   $('cElev').hidden = false;
 }
 function exit3D(){
@@ -2956,7 +3517,7 @@ function exit3D(){
 }
 document.addEventListener('click', e => {
   const v = e.target.closest('[data-view]'); if (v){ v.dataset.view === '3d' ? enter3D() : exit3D(); return; }
-  if (e.target.closest('[data-v3home]')){ map.fitBounds(US_BOUNDS); return; }
+  if (e.target.closest('[data-v3home]')){ if (V3.map) V3.map.flyTo(Object.assign(v3DefaultCam(), { duration: reduceMotion() ? 0 : 1200, essential:true })); return; }   /* Full USA in 3D returns to the default view */
   if (e.target.closest('[data-fs]')) toggleFullscreen();
 });
 
@@ -3018,6 +3579,7 @@ updateZoomNote();
 refreshStats();
 refreshSma();
 setTimeout(verifyDemoPlacement, 1500);
+setTimeout(() => enter3D(v3DefaultCam(), true), 0);   /* the app opens in 3D */
 if (isCompact()){ const lg = document.querySelector('#mapLegend:not(.collapsed) [data-lgtoggle]'); if (lg) lg.click(); } /* legend starts folded on phones */
 })();
 </script>

@@ -317,10 +317,8 @@ body.mode-3d #map{visibility:hidden;pointer-events:none}
 .fs-btn.active .fs-ico .fs-out{display:none}
 .fs-btn.active .fs-ico .fs-in{display:inline}
 .fs-btn.active{border-color:var(--copper)}
-.app:fullscreen{background:var(--bg);width:100%;height:100%}
-.app:-webkit-full-screen{background:var(--bg);width:100%;height:100%}
-.app::backdrop{background:var(--bg)}
-body.pseudo-fs .topbar{display:none}
+html:fullscreen,html:fullscreen body{background:var(--bg);width:100%;height:100%}
+html:-webkit-full-screen,html:-webkit-full-screen body{background:var(--bg);width:100%;height:100%}
 .v3-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .v3-panel{width:224px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.3);padding:9px 11px 10px;font-size:12.5px}
 .v3-panel .v3-row{display:flex;justify-content:space-between;align-items:baseline;font-weight:600}
@@ -386,7 +384,6 @@ body{overflow:hidden;overscroll-behavior:none}
   #panelScrim{display:block;position:absolute;inset:0;background:rgba(3,30,51,.38);z-index:1150;opacity:0;pointer-events:none;transition:opacity .2s ease}
   body.panel-open #panelScrim{opacity:1;pointer-events:auto}
   #panelTab.show{display:none}
-  .app:fullscreen #panelTab.show,.app:-webkit-full-screen #panelTab.show,body.pseudo-fs #panelTab.show{display:block}
   #tpExpand{display:none}
   .topbar .sys-s{display:none}
 }
@@ -510,9 +507,9 @@ body.popup-up #map3d .maplibregl-ctrl-top-right{visibility:hidden}
 .gg3d-popup .pp-b{max-height:min(300px,42vh)}
 /* 3D: press-and-hold tilt cue */
 .v3-tilt-tip{position:absolute;z-index:5;pointer-events:none;transform:translate(14px,-50%);display:none;align-items:center;gap:5px;background:var(--navy);color:#fff;border:1px solid var(--copper-2);border-radius:6px;padding:3px 8px;font:600 12px var(--font-num);box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.v3-tilt-tip::before{content:"\2195";font-size:13px;color:var(--copper-2)}
+.v3-tilt-tip::before{content:"\2725";font-size:13px;color:var(--copper-2)}
 .v3-tilt-tip.on{display:flex}
-#map3d.v3-hold .maplibregl-canvas-container,#map3d.v3-hold canvas{cursor:ns-resize!important}
+#map3d.v3-hold .maplibregl-canvas-container,#map3d.v3-hold canvas{cursor:grabbing!important}
 
 /* Find a claimant (top of dashboard) */
 .find-claimant{padding:14px 16px 14px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(201,145,63,.10),rgba(201,145,63,0) 85%);border-left:4px solid var(--copper)}
@@ -635,6 +632,7 @@ body.bm-dark .v3-panel output{color:#F4C26B}
         <div class="tp-tools">
           <input type="search" id="tpFilter" placeholder="Filter rows" aria-label="Filter rows">
           <select id="tpExtent" aria-label="Records to show"><option value="view">Current map view</option><option value="all" id="tpAllOpt">Whole state</option></select>
+          <select id="tpState" aria-label="State" hidden></select>
           <button class="icon-btn" type="button" id="tpRefresh">Refresh</button>
           <button class="btn" type="button" id="tpZoom">Zoom to selected</button>
           <button class="btn ghost" type="button" id="tpClear">Clear selection</button>
@@ -2029,8 +2027,8 @@ function buildLayerList(){
               '<div class="row-btns"><button class="btn" data-load="' + k + '">Load source</button></div><p class="hint" id="st_' + k + '">' + (g.url ? '' : 'Paste a service URL to load this layer.') + '</p>';
     }
     html += '<div class="opac">Opacity <input type="range" min="0" max="100" value="' + g.opacity + '" data-op="' + k + '" aria-label="' + esc(g.label) + ' opacity"></div>' +
-            '<div class="row-btns"><button class="icon-btn" type="button" data-zoom="' + k + '">Zoom to layer</button>' + '</div>' +
-            (g.kind === 'services' ? '<div class="tv-row"><select data-tvstate="' + k + '" aria-label="State for table view">' + g.services.map(s => '<option value="' + s.code + '">' + esc(s.name) + '</option>').join('') + '</select><button class="icon-btn" type="button" data-tv="' + k + '">Table view</button></div>' : '');
+            '<div class="row-btns"><button class="icon-btn" type="button" data-zoom="' + k + '">Zoom to layer</button>' +
+            (g.kind === 'services' ? '<button class="icon-btn" type="button" data-tv="' + k + '">Table view</button>' : '') + '</div>';
     det.innerHTML = html;
     host.appendChild(box);
     box.querySelector('.lyr-more').onclick = ev => { box.classList.toggle('expanded'); ev.currentTarget.setAttribute('aria-expanded', box.classList.contains('expanded')); };
@@ -2058,7 +2056,7 @@ function buildLayerList(){
     const t = ev.target;
     if (t.id === 'zoomClaims'){ zoomToClaims($('claimZoomState').value); return; }
     if (t.dataset.zoom){ zoomToGroup(t.dataset.zoom); return; }
-    if (t.dataset.tv){ const s = host.querySelector('[data-tvstate="' + t.dataset.tv + '"]'); openServiceTable(t.dataset.tv, s.value); return; }
+    if (t.dataset.tv){ openServiceTable(t.dataset.tv, stateAtCentre(groups[t.dataset.tv])); return; }
     const setAll = (k, on) => { groups[k].services.forEach(s => s.on = on); host.querySelectorAll('[data-svc^="' + k + '_"]').forEach(c => c.checked = on); applyVisibility(groups[k]); refreshStats(); };
     if (t.dataset.all) setAll(t.dataset.all, true);
     if (t.dataset.none) setAll(t.dataset.none, false);
@@ -2128,17 +2126,17 @@ function drawOvrOutlines(){
 let findSeq = 0;
 function waitClaimMeta(ms){
   const g = groups.claims;
-  g.services.filter(sv => sv.on && !sv.loaded && !sv.loading).forEach(sv => loadService(g, sv));
+  g.services.filter(sv => !sv.loaded && !sv.loading).forEach(sv => loadService(g, sv));   /* every state, switched on or not */
   const t0 = Date.now();
   return new Promise(res => { const tick = () => {
-    const pending = g.services.some(sv => sv.on && !sv.error && (!sv.loaded || (sv.sublayers || []).some(sl => !sl.meta && !sl.svc.error)));
+    const pending = g.services.some(sv => !sv.error && (!sv.loaded || (sv.sublayers || []).some(sl => !sl.meta && !sl.svc.error)));
     if (!pending || Date.now() - t0 > ms) res(); else setTimeout(tick, 150);
   }; tick(); });
 }
 function extentReq(sl){
   return new Promise(res => L.esri.request(sl.url + '/query', { where: buildWhere(sl.g, sl, true, true), returnExtentOnly:true, returnCountOnly:true, outSR:4326, f:'json' }, (e, r) => {
     const x = !e && r && r.extent; const n = r && typeof r.count === 'number' ? r.count : null;
-    if (x && isFinite(x.xmin) && x.xmin !== 'NaN' && (n == null || n > 0)) res({ b: L.latLngBounds([x.ymin, x.xmin], [x.ymax, x.xmax]), n: n == null ? 1 : n, name: sl.svc.name });
+    if (x && isFinite(x.xmin) && x.xmin !== 'NaN' && (n == null || n > 0)) res({ b: L.latLngBounds([x.ymin, x.xmin], [x.ymax, x.xmax]), n: n == null ? 1 : n, name: sl.svc.name, svc: sl.svc });
     else res(null);
   }));
 }
@@ -2146,7 +2144,7 @@ async function findClaimant(q, names){
   q = (q || '').trim(); closeSug();
   names = names && names.length ? names.map(n => String(n).toUpperCase()) : null;
   const isNew = q.toUpperCase() !== (claimState.claimant || '').toUpperCase() || String(names) !== String(claimState.names);
-  claimState.claimant = q; claimState.names = q ? names : null;
+  claimState.claimant = q; claimState.names = q ? names : null; claimState.usa = null;
   if (isNew) claimState.claimantMode = 'only';   /* every new search starts as view only */
   claimantChanged();
   if (!q) return;
@@ -2156,13 +2154,18 @@ async function findClaimant(q, names){
   try {
     await waitClaimMeta(8000);
     const jobs = [];
-    eachSub(groups.claims, sl => { if (sl.svc.on && sl.meta && sl.fields.claimant) jobs.push(extentReq(sl)); });
+    eachSub(groups.claims, sl => { if (sl.meta && sl.fields.claimant) jobs.push(extentReq(sl)); });   /* whole USA */
     const found = (await Promise.all(jobs)).filter(Boolean);
+    claimState.usa = { n: found.reduce((a, x) => a + (x.n || 0), 0), states: [...new Set(found.map(x => x.name))] };
+    /* states holding matches are switched on so their claims draw */
+    const gc = groups.claims; let turned = [];
+    found.forEach(x => { if (x.svc && !x.svc.on){ x.svc.on = true; turned.push(x.svc.name); const cb = document.querySelector('[data-svc="claims_' + x.svc.code + '"]'); if (cb) cb.checked = true; } });
+    if (turned.length){ applyVisibility(gc); refreshStats(); }
     CLAIMANT_OVERRIDES.filter(ovrMatchesQ).forEach(o => found.push({ b:o.bounds, n:100, name:o.states.map(c => STATE_NAMES[c] || c).join(', ') }));
     if (groups.project.layer) demoProjects.forEach(pr => { const hits = pr.claims.filter(c => claimantMatch(c.props.claimant)); if (hits.length) found.push({ b:L.latLngBounds([].concat(...hits.map(c => c.ring))), n:hits.length, name:STATE_NAMES[pr.def.st] + ' (demo)' }); });
     if (seq !== findSeq) return;
-    if (!found.length){ toast('No claims found for "' + q + '" in the claim services that are switched on.', 5000); updateClaimantCount(); return; }
-    zoomToFound(found);
+    if (!found.length){ toast('No claims found for "' + q + '" in any of the ' + gc.services.length + ' claim services.', 5000); updateClaimantCount(); return; }
+    zoomToFound(found); updateClaimantCount();
   } finally { loadingDec(); }
 }
 function findPadding(){
@@ -2210,11 +2213,13 @@ const updateClaimantCount = debounce(async () => {
   if (groups.project.visible){ const bb = map.getBounds(); demoProjects.forEach(pr => pr.claims.forEach(cl => { if (claimantMatch(cl.props.claimant) && bb.contains(L.latLngBounds(cl.ring).getCenter())) demo++; })); }
   const res = await Promise.all(jobs); if (seq !== claimantCountSeq) return;
   const ok = res.filter(v => v != null), blm = ok.reduce((x, v) => x + v, 0), tot = blm + demo;
+  if (claimState.usa && blm > 0) claimState.usa.n = Math.max(claimState.usa.n, blm);
   let t = !jobs.length && !demo ? 'No matching claims in view.' : fmtN(tot) + ' matching claim' + (tot === 1 ? '' : 's') + ' in view';
   if (demo) t += ' (' + fmtN(demo) + ' demo)';
   if (jobs.length && ok.length < jobs.length) t += '. Some services did not answer.';
   if (map.getZoom() < 9 && tot) t += '. Zoom in to 9 or closer to see them drawn.';
-  el.innerHTML = '<b>' + esc(t) + '</b>';
+  const u = claimState.usa;
+  el.innerHTML = (u && u.n ? '<b>' + fmtN(u.n) + ' claim' + (u.n === 1 ? '' : 's') + ' across the USA</b> (' + esc(u.states.join(', ')) + ')<br>' : '') + esc(t);
 }, 350);
 map.on('moveend', () => { if (claimState.claimant) updateClaimantCount(); });
 /* ---- autocomplete: claimant names from every switched-on claim service (whole state), override areas and demo projects */
@@ -2259,7 +2264,7 @@ const runSuggest = debounce(async () => {
   demoProjects.forEach(pr => { const n = pr.def.name + ' Resources LLC (fictional)'; if (n.toUpperCase().indexOf(q.toUpperCase()) >= 0) local.push({ name:n, raw:n, where:pr.def.st + ' demo' }); });
   renderSug(mergeSug(local, q), q);   /* show local names straight away */
   await waitClaimMeta(4000); if (seq !== sugSeq) return;
-  const jobs = []; eachSub(groups.claims, sl => { if (sl.svc.on && sl.meta && sl.fields.claimant) jobs.push(distinctReq(sl, q)); });
+  const jobs = []; eachSub(groups.claims, sl => { if (sl.meta && sl.fields.claimant) jobs.push(distinctReq(sl, q)); });   /* all states */
   const remote = [].concat(...await Promise.all(jobs)); if (seq !== sugSeq || $('claimantQ').value.trim() !== q) return;
   renderSug(mergeSug(local.concat(remote), q), q);
 }, 220);
@@ -2564,6 +2569,8 @@ function openTable(cfg){
   TV.cfg = cfg; TV.rows = []; TV.sel.clear(); TV.sortKey = null; TV.sortDir = 1; TV.cursor = null;
   $('tpFilter').value = cfg.filter || ''; $('tpTitle').textContent = cfg.title;
   $('tpExtent').hidden = !cfg.extent; $('tpRefresh').hidden = !cfg.extent;
+  const st = $('tpState'); st.hidden = !cfg.states;
+  if (cfg.states){ const gg = groups[cfg.states.gk]; st.innerHTML = gg.services.map(x => '<option value="' + x.code + '">' + esc(x.name) + '</option>').join(''); st.value = cfg.states.code; st.onchange = () => openServiceTable(cfg.states.gk, st.value); }
   $('tpAllOpt').textContent = cfg.allLabel || 'Whole state'; if (cfg.extentDefault) $('tpExtent').value = cfg.extentDefault;
   $('tablePanel').hidden = false; $('panel').classList.add('table-mode'); $('panelTitle').textContent = 'Table view';
   if ($('panel').classList.contains('collapsed')) setPanel(true);
@@ -2665,7 +2672,7 @@ function openClaimantTable(){
       if (!cursor){
         seen = new Set(); await waitClaimMeta(8000); jobs = [];
         eachSub(g, sl => {
-          if (!sl.svc.on || !sl.meta || !sl.fields.claimant) return;
+          if (!sl.meta || !sl.fields.claimant) return;   /* all states */
           jobs.push({ sl, where: buildWhere(g, sl, true, true) });
           ovrsFor(sl).filter(ovrMatchesQ).forEach(o => jobs.push({ sl, where: buildWhere(g, sl, false), area:o }));   /* claims renamed by an override area */
         });
@@ -2761,6 +2768,14 @@ function fetchServicePage(g, subs, cursor, mode){
     });
   });
 }
+/* the state under the map centre, else the first switched-on state */
+function stateAtCentre(g){
+  const c = map.getCenter(), sv = g.services || [];
+  /* bounding boxes of neighbouring states overlap: take the containing box whose centre is nearest, relative to its size */
+  let hit = null, best = Infinity;
+  sv.forEach(s => { const b = claimBounds(s.code); if (!b || !b.contains(c)) return; const k = b.getCenter(), dx = (c.lng - k.lng) / (b.getEast() - b.getWest()), dy = (c.lat - k.lat) / (b.getNorth() - b.getSouth()), d = dx * dx + dy * dy; if (d < best){ best = d; hit = s; } });
+  return (hit || sv.find(s => s.on) || sv[0] || {}).code;
+}
 async function openServiceTable(gk, code){
   const g = groups[gk]; const svc = g.services.find(s => s.code === code); if (!svc) return;
   if (!svc.on){ svc.on = true; const cb = document.querySelector('[data-svc="' + gk + '_' + code + '"]'); if (cb) cb.checked = true; }
@@ -2768,7 +2783,7 @@ async function openServiceTable(gk, code){
   const cols = gk === 'claims'
     ? [ {k:'claimant',l:'Claimant'}, {k:'name',l:'Claim name'}, {k:'serial',l:'Serial no.'}, {k:'year',l:'Year staked',num:true,raw:true}, {k:'date',l:'Location date'}, {k:'status',l:'Status'}, {k:'type',l:'Claim type'}, {k:'count',l:'Claims',num:true}, {k:'layer',l:'Layer'} ]
     : [ {k:'operator',l:'Operator / claimant'}, {k:'serial',l:'Case no.'}, {k:'type',l:'Case type'}, {k:'status',l:'Status'}, {k:'date',l:'Date'}, {k:'name',l:'Name'}, {k:'layer',l:'Layer'} ];
-  openTable({ kind:gk, title:g.label + ' | ' + svc.name, extent:true, columns:cols,
+  openTable({ kind:gk, title:g.label, extent:true, columns:cols, states:{ gk, code },
     fetch: async (cursor, mode) => {
       const subs = await ensureMeta(g, svc);
       if (!subs.length) throw new Error(svc.name + ' service did not load');
@@ -3227,7 +3242,7 @@ const V3_HOLD_MS = 350;
 function v3MouseNav(m){
   const box = m.getContainer(), cvs = m.getCanvasContainer();
   const clampP = p => Math.max(0, Math.min(m.getMaxPitch(), p));
-  const tip = document.createElement('div'); tip.className = 'v3-tilt-tip'; tip.setAttribute('aria-hidden', 'true'); tip.textContent = 'Tilt';
+  const tip = document.createElement('div'); tip.className = 'v3-tilt-tip'; tip.setAttribute('aria-hidden', 'true'); tip.textContent = 'Move';
   box.appendChild(tip);
   let drag = null, eatClick = false;
   const setMode = mode => {
@@ -3242,11 +3257,12 @@ function v3MouseNav(m){
       if (Math.abs(dx) + Math.abs(dy) < 4) return;
       drag.moved = true; V3.dragging = true;
       clearTimeout(drag.timer);
-      if (drag.mode === 'auto') setMode('pan'); /* moved before the hold time: it is a pan */
+      if (drag.mode === 'auto') setMode('orbit'); /* moved straight away: tilt and rotate, like the right button */
       else box.classList.add('v3-drag-' + drag.mode);
     }
     e.preventDefault();
-    if (drag.mode === 'tilt'){ m.jumpTo({ pitch: clampP(drag.pitch - dy * 0.4) }); showTip(e.clientX, e.clientY); }
+    if (drag.held) showTip(e.clientX, e.clientY);
+    if (drag.mode === 'tilt'){ m.jumpTo({ pitch: clampP(drag.pitch - dy * 0.4) }); }
     else if (drag.mode === 'orbit') m.jumpTo({ bearing: drag.bearing + dx * 0.4, pitch: clampP(drag.pitch - dy * 0.4) });
     else {
       const r = cvs.getBoundingClientRect(), now = m.unproject([e.clientX - r.left, e.clientY - r.top]);
@@ -3274,7 +3290,7 @@ function v3MouseNav(m){
       const x = e.clientX, y = e.clientY;
       drag.timer = setTimeout(() => {   /* held still: switch to tilt and say so at the cursor */
         if (!drag || drag.moved) return;
-        drag.held = true; drag.mode = 'tilt'; box.classList.add('v3-hold', 'v3-drag-tilt'); showTip(x, y);
+        drag.held = true; drag.mode = 'pan'; box.classList.add('v3-hold', 'v3-drag-pan'); showTip(x, y);   /* held still: move the map */
       }, V3_HOLD_MS);
     }
     window.addEventListener('mousemove', onMove, true); window.addEventListener('mouseup', onUp, true);
@@ -3311,7 +3327,7 @@ function v3RightUi(){
       '<p class="hint" id="v3ExagHint">1× is true scale. Raise it to read subtle relief.</p>' +
       '<label class="inline"><input type="checkbox" id="v3Hs"' + (V3.hillshade ? ' checked' : '') + '> Hillshade</label>' +
       '<div class="v3-cam"><button type="button" class="btn ghost" data-cam="tilt">Tilt</button><button type="button" class="btn ghost" data-cam="top">Top down</button><button type="button" class="btn ghost" data-cam="north">Face north</button></div>' +
-      '<p class="hint v3-hint-mouse"><b>Left-drag</b> moves the map. <b>Hold left</b> for a moment, then drag up or down, to tilt. <b>Middle- or right-drag</b> rotates and tilts. Scroll to zoom.</p>' +
+      '<p class="hint v3-hint-mouse"><b>Left-, right- or middle-drag</b> tilts (up and down) and rotates (left and right). To move the map, <b>hold left</b> for a moment then drag, or <b>Shift-drag</b>. Scroll to zoom.</p>' +
       '<p class="hint v3-hint-touch">Drag with one finger to move. Pinch to zoom, twist two fingers to rotate, slide two fingers up or down to tilt.</p>' +
       '</div>' +
     '</div>';
@@ -3522,7 +3538,7 @@ document.addEventListener('click', e => {
 });
 
 /* ---- full screen (the map and dashboard fill the screen; Esc leaves) */
-const fsTarget = () => document.querySelector('.app');
+const fsTarget = () => document.documentElement;   /* whole page, header included */
 const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
 const fsSupported = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 function isFullscreen(){ return !!fsElement() || document.body.classList.contains('pseudo-fs'); }
@@ -3536,9 +3552,10 @@ function toggleFullscreen(){
   if (fsSupported()){
     const req = el.requestFullscreen || el.webkitRequestFullscreen;
     const r = req.call(el, { navigationUI:'hide' });
-    if (r && r.catch) r.catch(() => { document.body.classList.add('pseudo-fs'); fsChanged(); });
-  } else { document.body.classList.add('pseudo-fs'); fsChanged(); }
+    if (r && r.catch) r.catch(() => fsUnavailable());
+  } else fsUnavailable();
 }
+function fsUnavailable(){ toast('This browser does not allow full screen for web pages. On iPhone or iPad, use Share then Add to Home Screen to open GeoX without the browser bars.', 7000); }
 function fsChanged(){
   const on = isFullscreen();
   document.querySelectorAll('[data-fs]').forEach(b => { b.classList.toggle('active', on); b.querySelector('.fs-t').textContent = on ? 'Exit full screen' : 'Full screen'; b.setAttribute('aria-pressed', on); });

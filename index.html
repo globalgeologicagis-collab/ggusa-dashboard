@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Global Geologica - USA Geospatial Exploration Data Hub (GeoX) v2.1</title>
+<title>Global Geologica - USA Geospatial Exploration Data Hub (GeoX) v2.2</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛰️</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -550,6 +550,10 @@ body.popup-up #map3d .maplibregl-ctrl-top-right{visibility:hidden}
 .fc-sug li.fc-sug-h:hover{background:none}
 .fc-sug li.fc-sug-all{border-bottom:1px solid var(--line);font-weight:600}
 .fc-sug li.fc-sug-none{cursor:default;color:var(--muted);font-size:13px}
+.fc-sug li.fc-sug-more{cursor:default;justify-content:center;color:var(--muted);font-size:12px}
+.fc-sug li span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.fc-sug li small{flex:0 0 auto;max-width:48%;text-align:right}
+.fc-sug{max-height:min(420px,56vh)}
 .fc-switch{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px;font-weight:600;cursor:pointer;line-height:1.3}
 .fc-switch input{position:absolute;opacity:0;width:1px;height:1px}
 .fc-knob{flex:0 0 auto;width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;transition:background .15s}
@@ -591,7 +595,7 @@ body.bm-dark .v3-panel output{color:#F4C26B}
   <div class="loading-pill" id="loadingPill"><i></i><span>Loading data</span></div>
   <div class="hdr-meta" aria-live="off">
     <div id="hdrDate">--</div>
-    <div class="hdr-ver">Version 2.1</div>
+    <div class="hdr-ver">Version 2.2</div>
   </div>
 </header>
 
@@ -665,7 +669,7 @@ body.bm-dark .v3-panel output{color:#F4C26B}
           <div class="fc-actions"><button type="button" class="btn ghost" id="claimantTable">&#9638; Table view</button><button type="button" class="btn ghost" id="claimantZoom">Zoom to these</button></div>
           <label class="fc-switch"><input type="checkbox" id="claimantHl" role="switch"><span class="fc-knob" aria-hidden="true"></span><span>Highlight these on the map together with all other claims</span></label>
         </div>
-        <p class="hint" id="claimantHint">Start typing a name. Matching claimants appear as you type.</p>
+        <p class="hint" id="claimantHint">Click the box to browse every claimant in the BLM claim records, or start typing to narrow the list.</p>
       </section>
       </div>
 
@@ -2104,7 +2108,7 @@ function claimantChanged(){
   const c = claimState.claimant, hl = claimantHlOn();
   $('claimantHl').checked = hl;
   $('claimantModeBox').hidden = !c;
-  $('claimantHint').textContent = !c ? 'Start typing a name. Matching claimants appear as you type.'
+  $('claimantHint').textContent = !c ? 'Click the box to browse every claimant in the BLM claim records, or start typing to narrow the list.'
     : hl ? 'All claims are on the map. Claims for "' + c + '" are outlined in cyan; the rest are dimmed.'
     : claimState.names ? 'Showing only claims for "' + c + '"' + (claimState.names.length > 1 ? ' (' + claimState.names.length + ' spellings combined).' : '.')
     : 'Showing only claims where the claimant contains "' + c + '".';
@@ -2222,81 +2226,201 @@ const updateClaimantCount = debounce(async () => {
   el.innerHTML = (u && u.n ? '<b>' + fmtN(u.n) + ' claim' + (u.n === 1 ? '' : 's') + ' across the USA</b> (' + esc(u.states.join(', ')) + ')<br>' : '') + esc(t);
 }, 350);
 map.on('moveend', () => { if (claimState.claimant) updateClaimantCount(); });
-/* ---- autocomplete: claimant names from every switched-on claim service (whole state), override areas and demo projects */
-let sugSeq = 0, sugItems = [], sugActive = -1;
-function closeSug(){ const ul = $('claimantSug'); ul.hidden = true; ul.innerHTML = ''; sugItems = []; sugActive = -1; $('claimantQ').setAttribute('aria-expanded', 'false'); $('claimantQ').removeAttribute('aria-activedescendant'); }
+/* ---- v2.2 claimant finder.
+   A national claimant index is built in the background from every BLM claim service (all states, whole
+   database, not only the current view): one row per claimant name with its number of claims.
+   Clicking the box lists every claimant (most claims first, scroll for more); typing filters that list
+   instantly and also asks the services directly, so names not yet indexed still appear. */
+let sugSeq = 0, sugItems = [], sugActive = -1, sugShown = 0, sugQ = '';
+const SUG_CHUNK = 150;
+/* names that are not real claimants: blanks, numbers only (customer ids, 2448200.0), XXXXXXXX placeholders */
+function goodName(n){
+  if (n == null) return false;
+  const t = String(n).trim();
+  if (t.length < 2 || !/[A-Za-z]/.test(t)) return false;
+  if (/^X+$/i.test(t.replace(/[\s.\-]/g, ''))) return false;
+  if (/^(N\/?A|NONE|NULL|UNKNOWN|UNK|TBD|NOT AVAILABLE|NO NAME)$/i.test(t)) return false;
+  return true;
+}
+const cIdx = { map:new Map(), list:null, started:false, done:0, total:0, partial:false };
+function idxAdd(raw, n, where){
+  if (!goodName(raw)) return;
+  const name = String(raw).trim(), k = normName(name);
+  let e = cIdx.map.get(k);
+  if (!e){ e = { spell:{}, raws:new Set(), st:new Set(), n:0 }; cIdx.map.set(k, e); }
+  e.spell[name] = (e.spell[name] || 0) + (n || 1); e.raws.add(String(raw).toUpperCase());
+  if (where) e.st.add(where); e.n += n || 0;
+  cIdx.list = null;
+}
+function idxList(){
+  if (!cIdx.list){
+    cIdx.list = [...cIdx.map.values()].map(e => ({
+      /* show the spelling carrying the most claims; ties go to the shorter one */
+      name: Object.entries(e.spell).sort((x, y) => y[1] - x[1] || x[0].length - y[0].length)[0][0],
+      names: [...e.raws], where: [...e.st].sort().join(', '), n: e.n
+    })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+    cIdx.list.forEach(it => { it.U = it.name.toUpperCase(); it.R = it.names.join('\n'); });
+  }
+  return cIdx.list;
+}
+function idxPage(sl, off, size, paged){
+  const cf = sl.fields.claimant;
+  const prm = { where:'1=1', groupByFieldsForStatistics:cf, outStatistics:JSON.stringify([{ statisticType:'count', onStatisticField:cf, outStatisticFieldName:'n' }]), orderByFields:'n DESC', returnGeometry:false };
+  if (paged){ prm.resultOffset = off; prm.resultRecordCount = size; }
+  return new Promise(res => L.esri.request(sl.url + '/query', prm, (e, r) => {
+    if (e || !r || r.error || !r.features) return res(null);
+    res({ more: !!r.exceededTransferLimit, rows: r.features.map(f => {
+      const a = f.attributes || {}; const kN = Object.keys(a).find(x => x.toLowerCase() === cf.toLowerCase()); const kC = Object.keys(a).find(x => x.toLowerCase() === 'n');
+      return [kN ? a[kN] : null, kC ? Number(a[kC]) || 0 : 0];
+    }) });
+  }));
+}
+async function idxSub(sl){
+  const md = sl.meta || {}, size = Math.max(200, Math.min(2000, md.maxRecordCount || 1000));
+  const paged = !!(md.advancedQueryCapabilities && md.advancedQueryCapabilities.supportsPaginationOnAggregatedQueries);
+  for (let p = 0, off = 0; p < 60; p++, off += size){
+    let r = await idxPage(sl, off, size, paged);
+    if (!r && p === 0 && paged) r = await idxPage(sl, 0, size, false);   /* service refused paging: take what one request gives */
+    if (!r) break;
+    r.rows.forEach(([nm, n]) => idxAdd(nm, n, sl.svc.code));
+    sugIdxUpdated();
+    if (!paged){ if (r.more || r.rows.length >= (md.maxRecordCount || 1000)) cIdx.partial = true; break; }
+    if (r.rows.length < size && !r.more) break;
+    if (p === 59) cIdx.partial = true;
+  }
+}
+async function buildClaimantIndex(){
+  if (cIdx.started) return; cIdx.started = true;
+  await waitClaimMeta(15000);
+  const subs = []; eachSub(groups.claims, sl => { if (sl.meta && sl.fields.claimant) subs.push(sl); });
+  cIdx.total = subs.length;
+  /* dashboard override areas and demo projects are listed too */
+  CLAIMANT_OVERRIDES.forEach(o => idxAdd(o.claimant, 0, o.states.join(', ')));
+  if (typeof demoProjects !== 'undefined') demoProjects.forEach(pr => idxAdd(pr.def.name + ' Resources LLC (fictional)', pr.claims.length, pr.def.st + ' demo'));
+  sugIdxUpdated();
+  await Promise.all(subs.map(sl => idxSub(sl).catch(() => {}).then(() => { cIdx.done++; sugIdxUpdated(); })));
+}
+/* refresh the open list while the index fills in */
+let sugRemote = { q:'', list:[] };
+const sugIdxUpdated = debounce(() => {
+  if (document.activeElement !== $('claimantQ')) return;
+  const q = $('claimantQ').value.trim();
+  if (!q) showAllClaimants(true);
+  else if (!$('claimantSug').hidden) renderSug(filterIdx(q, sugRemote.q === q ? sugRemote.list : []), q, '', true);
+}, 400);
+function idxStatus(){
+  if (!cIdx.started) return '';
+  if (cIdx.done < cIdx.total || !cIdx.total) return 'Loading claimant list: ' + cIdx.done + ' of ' + (cIdx.total || groups.claims.services.length) + ' claim services read';
+  return cIdx.partial ? 'Some services only return their largest claimants here. Type a name to search them all.' : '';
+}
+
+function closeSug(){ const ul = $('claimantSug'); ul.hidden = true; ul.innerHTML = ''; sugItems = []; sugActive = -1; sugShown = 0; $('claimantQ').setAttribute('aria-expanded', 'false'); $('claimantQ').removeAttribute('aria-activedescendant'); }
 function hiliteName(n, q){
   const i = q ? n.toUpperCase().indexOf(q.toUpperCase()) : -1;
   return i < 0 ? esc(n) : esc(n.slice(0, i)) + '<mark>' + esc(n.slice(i, i + q.length)) + '</mark>' + esc(n.slice(i + q.length));
 }
-function renderSug(list, q, head){
-  const ul = $('claimantSug'); sugItems = list; sugActive = -1;
-  if (!list.length){ ul.innerHTML = q.length >= 2 ? '<li class="fc-sug-none" role="presentation">No claimant names match "' + esc(q) + '" yet.</li>' : ''; ul.hidden = !ul.innerHTML; $('claimantQ').setAttribute('aria-expanded', String(!ul.hidden)); return; }
+/* one to three states are named; more are counted (the full list is in the tooltip) */
+function shortWhere(w){ const a = (w || '').split(', ').filter(Boolean); return a.length > 3 ? a.length + ' states' : a.join(', '); }
+function sugLi(it, i, q){
+  const sub = it.all ? fmtN(it.groups) + ' names' + (it.n ? ', ' + fmtN(it.n) + ' claims' : '')
+    : [it.n ? fmtN(it.n) + ' claim' + (it.n === 1 ? '' : 's') : '', it.names && it.names.length > 1 ? it.names.length + ' spellings' : '', shortWhere(it.where)].filter(Boolean).join(' · ');
+  return '<li role="option" id="sug' + i + '" data-i="' + i + '" aria-selected="false"' + (it.all ? ' class="fc-sug-all"' : '') + (it.where && !it.all ? ' title="' + esc(it.where) + '"' : '') + '><span>' +
+    (it.all ? 'All names containing "<mark>' + esc(q) + '</mark>"' : hiliteName(it.name, q)) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</li>';
+}
+function moreLi(){
+  const left = sugItems.length - sugShown, st = idxStatus();
+  return (left > 0 ? '<li class="fc-sug-more" role="presentation">Scroll for ' + fmtN(left) + ' more</li>' : '') + (st ? '<li class="fc-sug-more" role="presentation">' + esc(st) + '</li>' : '');
+}
+function renderSug(list, q, head, keepScroll){
+  const ul = $('claimantSug'), top = keepScroll ? ul.scrollTop : 0, prevShown = keepScroll ? sugShown : 0;
+  sugItems = list; sugActive = -1; sugQ = q;
+  if (!list.length){
+    const st = idxStatus();
+    ul.innerHTML = q ? '<li class="fc-sug-none" role="presentation">' + (st ? esc(st) + '...' : 'No claimant names match "' + esc(q) + '".') + '</li>'
+      : (st ? '<li class="fc-sug-none" role="presentation">' + esc(st) + '...</li>' : '');
+    ul.hidden = !ul.innerHTML; $('claimantQ').setAttribute('aria-expanded', String(!ul.hidden)); return;
+  }
+  sugShown = Math.min(list.length, Math.max(SUG_CHUNK, prevShown));
   ul.innerHTML = (head ? '<li class="fc-sug-h" role="presentation">' + esc(head) + '</li>' : '') +
-    list.map((it, i) => {
-      const sub = it.all ? it.groups + ' names, ' + it.spell + ' spellings' : [it.names && it.names.length > 1 ? it.names.length + ' spellings' : '', it.where].filter(Boolean).join(' · ');
-      return '<li role="option" id="sug' + i + '" data-i="' + i + '" aria-selected="false"' + (it.all ? ' class="fc-sug-all"' : '') + '><span>' + (it.all ? 'All names containing "<mark>' + esc(q) + '</mark>"' : hiliteName(it.name, q)) + '</span>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</li>';
-    }).join('');
+    list.slice(0, sugShown).map((it, i) => sugLi(it, i, q)).join('') + moreLi();
   ul.hidden = false; $('claimantQ').setAttribute('aria-expanded', 'true');
+  ul.scrollTop = top;
+}
+function sugMore(){
+  if (sugShown >= sugItems.length) return;
+  const ul = $('claimantSug'); ul.querySelectorAll('.fc-sug-more').forEach(li => li.remove());
+  const from = sugShown; sugShown = Math.min(sugItems.length, sugShown + SUG_CHUNK);
+  ul.insertAdjacentHTML('beforeend', sugItems.slice(from, sugShown).map((it, k) => sugLi(it, from + k, sugQ)).join('') + moreLi());
 }
 function moveSug(d){
   if (!sugItems.length) return;
-  sugActive = (sugActive + d + sugItems.length) % sugItems.length;
-  $('claimantSug').querySelectorAll('[role=option]').forEach((li, i) => { li.classList.toggle('on', i === sugActive); li.setAttribute('aria-selected', i === sugActive); if (i === sugActive) li.scrollIntoView({ block:'nearest' }); });
+  sugActive = sugActive < 0 ? 0 : Math.max(0, Math.min(sugItems.length - 1, sugActive + d));
+  if (sugActive >= sugShown) sugMore();
+  $('claimantSug').querySelectorAll('[role=option]').forEach(li => { const on = +li.dataset.i === sugActive; li.classList.toggle('on', on); li.setAttribute('aria-selected', on); if (on) li.scrollIntoView({ block:'nearest' }); });
   $('claimantQ').setAttribute('aria-activedescendant', 'sug' + sugActive);
 }
 function pickSug(i){ const it = sugItems[i]; if (!it) return; $('claimantQ').value = it.name; findClaimant(it.name, it.all ? null : it.names); }
+
+/* the full list, most claims first */
+function showAllClaimants(keepScroll){
+  buildClaimantIndex();
+  const list = idxList();
+  renderSug(list, '', list.length ? 'All claimants, USA (' + fmtN(list.length) + ' names, most claims first)' : '', keepScroll);
+}
+/* direct search of the services, for names the index does not hold yet */
 function distinctReq(sl, q){
   const f = sl.fields.claimant, qq = q.toUpperCase().replace(/'/g, "''");
-  return new Promise(res => L.esri.request(sl.url + '/query', { where:'UPPER(' + f + ") LIKE '%" + qq + "%'", outFields:f, returnDistinctValues:true, returnGeometry:false, orderByFields:f, resultRecordCount:40 }, (e, r) => {
-    res(e || !r ? [] : (r.features || []).map(x => { const a = x.attributes || {}; const k = Object.keys(a).find(y => y.toLowerCase() === f.toLowerCase()); return k ? a[k] : null; }).filter(Boolean).map(n => ({ name:String(n).trim(), raw:String(n), where:sl.svc.code })));
+  return new Promise(res => L.esri.request(sl.url + '/query', { where:'UPPER(' + f + ") LIKE '%" + qq + "%'", outFields:f, returnDistinctValues:true, returnGeometry:false, orderByFields:f, resultRecordCount:200 }, (e, r) => {
+    res(e || !r ? [] : (r.features || []).map(x => { const a = x.attributes || {}; const k = Object.keys(a).find(y => y.toLowerCase() === f.toLowerCase()); return k ? a[k] : null; }).filter(goodName).map(n => ({ raw:String(n), where:sl.svc.code })));
   }));
+}
+function filterIdx(q, extra){
+  const Q = q.toUpperCase();
+  const hits = idxList().filter(it => it.U.indexOf(Q) >= 0 || it.R.indexOf(Q) >= 0);
+  const seen = new Set(hits.map(it => normName(it.name)));
+  /* names found by the direct search that the index does not hold yet */
+  const add = {};
+  (extra || []).forEach(x => {
+    const k = normName(x.raw); if (seen.has(k) || cIdx.map.has(k)) return;
+    const e = add[k] || (add[k] = { name:String(x.raw).trim(), names:new Set(), st:new Set(), n:0 });
+    e.names.add(String(x.raw).toUpperCase()); e.st.add(x.where);
+  });
+  const more = Object.values(add).map(e => ({ name:e.name, names:[...e.names], where:[...e.st].sort().join(', '), n:0 }));
+  const all = hits.concat(more).sort((x, y) => ((x.U || x.name.toUpperCase()).startsWith(Q) ? 0 : 1) - ((y.U || y.name.toUpperCase()).startsWith(Q) ? 0 : 1) || y.n - x.n || x.name.localeCompare(y.name));
+  if (all.length > 1) all.unshift({ all:true, name:q, groups:all.length, n:all.reduce((a, it) => a + (it.n || 0), 0) });
+  return all;
 }
 const runSuggest = debounce(async () => {
   const q = $('claimantQ').value.trim(); const seq = ++sugSeq;
-  if (q.length < 2){
-    const top = lastTopClaimants.slice(0, 8).map(n => ({ name:n, where:'' }));
-    if (document.activeElement === $('claimantQ') && top.length && !q) renderSug(top, '', 'Top claimants in view'); else closeSug();
-    return;
-  }
-  const local = [];
-  CLAIMANT_OVERRIDES.forEach(o => { if (o.key.indexOf(q.toUpperCase()) >= 0) local.push({ name:o.claimant, raw:o.claimant, where:o.states.join(', ') }); });
-  demoProjects.forEach(pr => { const n = pr.def.name + ' Resources LLC (fictional)'; if (n.toUpperCase().indexOf(q.toUpperCase()) >= 0) local.push({ name:n, raw:n, where:pr.def.st + ' demo' }); });
-  renderSug(mergeSug(local, q), q);   /* show local names straight away */
+  if (!q){ if (document.activeElement === $('claimantQ')) showAllClaimants(); else closeSug(); return; }
+  buildClaimantIndex();
+  renderSug(filterIdx(q), q);   /* instant, from the index */
+  if (q.length < 2) return;
   await waitClaimMeta(4000); if (seq !== sugSeq) return;
   const jobs = []; eachSub(groups.claims, sl => { if (sl.meta && sl.fields.claimant) jobs.push(distinctReq(sl, q)); });   /* all states */
   const remote = [].concat(...await Promise.all(jobs)); if (seq !== sugSeq || $('claimantQ').value.trim() !== q) return;
-  renderSug(mergeSug(local.concat(remote), q), q);
-}, 220);
-function mergeSug(list, q){
-  const m = {}, Q = q.toUpperCase();
-  list.forEach(it => {
-    const k = normName(it.name);
-    const gp = m[k] || (m[k] = { spell:{}, raws:new Set(), st:new Set() });
-    gp.spell[it.name] = (gp.spell[it.name] || 0) + 1; gp.raws.add((it.raw || it.name).toUpperCase());
-    if (it.where) it.where.split(', ').forEach(w => gp.st.add(w));
-  });
-  const groups = Object.values(m).map(gp => {
-    /* show the spelling used in the most states; ties go to the shorter one */
-    const name = Object.entries(gp.spell).sort((x, y) => y[1] - x[1] || x[0].length - y[0].length)[0][0];
-    return { name, names:[...gp.raws], where:[...gp.st].join(', ') };
-  }).sort((x, y) => (x.name.toUpperCase().startsWith(Q) ? 0 : 1) - (y.name.toUpperCase().startsWith(Q) ? 0 : 1) || x.name.localeCompare(y.name)).slice(0, 12);
-  if (groups.length > 1) groups.unshift({ all:true, name:q, groups:groups.length, spell:groups.reduce((n, gp) => n + gp.names.length, 0) });
-  return groups;
-}
+  sugRemote = { q, list:remote };
+  renderSug(filterIdx(q, remote), q, '', true);
+}, 180);
 function initClaimantSuggest(){
   const inp = $('claimantQ'), ul = $('claimantSug');
   inp.addEventListener('input', runSuggest);
   inp.addEventListener('focus', runSuggest);
+  inp.addEventListener('click', () => { if (ul.hidden) runSuggest(); });
   inp.addEventListener('keydown', e => {
     if (e.key === 'ArrowDown'){ e.preventDefault(); if (ul.hidden) runSuggest(); else moveSug(1); }
     else if (e.key === 'ArrowUp'){ e.preventDefault(); moveSug(-1); }
+    else if (e.key === 'PageDown'){ if (!ul.hidden){ e.preventDefault(); moveSug(10); } }
+    else if (e.key === 'PageUp'){ if (!ul.hidden){ e.preventDefault(); moveSug(-10); } }
     else if (e.key === 'Enter'){ e.preventDefault(); sugSeq++; if (sugActive >= 0) pickSug(sugActive); else findClaimant(inp.value); }
     else if (e.key === 'Escape' && (!ul.hidden || inp.value)){ e.preventDefault(); e.stopPropagation(); sugSeq++; closeSug(); }   /* Esc closes the list but keeps the text (browsers otherwise clear search boxes) */
   });
   inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) closeSug(); }, 150));
   ul.addEventListener('mousedown', e => e.preventDefault());   /* keep focus in the box while choosing */
   ul.addEventListener('click', e => { const li = e.target.closest('[data-i]'); if (li) pickSug(+li.dataset.i); });
+  ul.addEventListener('scroll', () => { if (ul.scrollTop + ul.clientHeight > ul.scrollHeight - 120) sugMore(); }, { passive:true });
+  /* start reading the claimant list once the page has settled, so it is ready when the box is clicked */
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(() => buildClaimantIndex()), 5000);
 }
 (function pinShadow(){ const pb = document.querySelector('.panel-body'), pin = $('dashPin'); if (!pb || !pin) return; pb.addEventListener('scroll', () => pin.classList.toggle('stuck', pb.scrollTop > 2), { passive:true }); })();
 function renderFieldReport(){
@@ -2383,7 +2507,7 @@ const refreshStats = debounce(async () => {
         if (add){ if (n) agg[add] = (agg[add] || 0) + n; return; }
         ((r && r.features) || []).forEach(f => {
           const a = f.attributes || {}; const kName = Object.keys(a).find(x => x.toLowerCase() === cf.toLowerCase()); const kN = Object.keys(a).find(x => x.toLowerCase() === 'n');
-          const name = kName ? a[kName] : null; if (!name) return; agg[name] = (agg[name] || 0) + (kN ? a[kN] : 0) * (sign || 1);
+          const name = kName ? a[kName] : null; if (!goodName(name)) return; agg[name] = (agg[name] || 0) + (kN ? a[kN] : 0) * (sign || 1);
         });
       });
       Object.keys(agg).forEach(k => { if (agg[k] <= 0) delete agg[k]; });
